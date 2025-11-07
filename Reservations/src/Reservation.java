@@ -2,6 +2,7 @@ import java.io.*;
 import java.util.ArrayList;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Arrays;
 
 public class Reservation implements Serializable {
     private String username;
@@ -9,13 +10,15 @@ public class Reservation implements Serializable {
     private double price;
     private LocalDate date;
     private LocalTime time;
+    private String[] seats;
 
-    public Reservation(String username, int partySize, double price, LocalDate date, LocalTime time) {
+    public Reservation(String username, int partySize, double price, LocalDate date, LocalTime time, String[] seats) {
         this.username = username;
         this.partySize = partySize;
         this.price = price;
         this.date = date;
         this.time = time;
+        this.seats = seats;
     }
     public String getUserName() {
         return username;
@@ -69,19 +72,32 @@ public class Reservation implements Serializable {
         this.price = price;
     }
 
+    public String[] getSeats() {
+        return seats;
+    }
+
+    public void setSeats(String[] seats) {
+        this.seats = seats;
+    }
+
 
 
     public void writeToFile() {
         try (PrintWriter pw = new PrintWriter(new FileWriter("Reservations/reservations.txt",true))){
             String details = "\n";
-            details += username + "," + partySize + "," + price + "," + date + "," + time;
+            details += username + "," + partySize + "," + price + "," + date + "," + time + "," + Arrays.toString(seats);
             pw.write(details);
 
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
-
+    public static String[] getSeatArray(String line) {
+        String arrayAsString = line.substring(line.indexOf("[")+1, line.indexOf("]"));
+        System.out.println(arrayAsString);
+        String[] array = arrayAsString.trim().split(",");
+        return array;
+    }
     public static Reservation[] readFromFile() throws FileNotFoundException {
         ArrayList<Reservation> reservations = new ArrayList<>();
         try (BufferedReader br = new BufferedReader(new FileReader("Reservations/reservations.txt"))) {
@@ -92,7 +108,8 @@ public class Reservation implements Serializable {
                 double price = Double.parseDouble(line.split(",")[2]);
                 LocalDate date = LocalDate.parse(line.split(",")[3]);
                 LocalTime time = LocalTime.parse(line.split(",")[4]);
-                reservations.add(new Reservation(username,partySize,price,date,time));
+                String[] seats = getSeatArray(line);
+                reservations.add(new Reservation(username,partySize,price,date,time,seats));
                 line = br.readLine();
             }
         } catch (IOException e) {

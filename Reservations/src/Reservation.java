@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Arrays;
 
-public class Reservation implements Serializable {
+public class Reservation {
     private String username;
     private int partySize;
     private double price;
@@ -84,8 +84,8 @@ public class Reservation implements Serializable {
 
     public void writeToFile() {
         try (PrintWriter pw = new PrintWriter(new FileWriter("Reservations/reservations.txt",true))){
-            String details = "\n";
-            details += username + "," + partySize + "," + price + "," + date + "," + time + "," + Arrays.toString(seats);
+            String details = "";
+            details += username + "," + partySize + "," + price + "," + date + "," + time + "," + Arrays.toString(seats)+"\n";
             pw.write(details);
 
         } catch (IOException e) {

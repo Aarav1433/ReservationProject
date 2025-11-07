@@ -1,59 +1,107 @@
-import java.sql.Time;
-import java.util.Date;
+import java.io.*;
+import java.util.ArrayList;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
-public class Reservation {
-    private User user;
-    private Date date;
+public class Reservation implements Serializable {
+    private String username;
     private int partySize;
-    private Time time;
     private double price;
+    private LocalDate date;
+    private LocalTime time;
 
-    public Reservation(User user) {
-        this.user = user;
-        this.date = new Date();
-        this.partySize = 0;
-        this.time = new Time(0,0,0);
-        this.price = 0;
-    }
-    public Reservation(Date date, int partySize, Time time, double price, User user) {
-        this.user = user;
-        this.date = date;
+    public Reservation(String username, int partySize, double price, LocalDate date, LocalTime time) {
+        this.username = username;
         this.partySize = partySize;
-        this.time = time;
         this.price = price;
+        this.date = date;
+        this.time = time;
     }
     public String getUserName() {
-        return user.getUsername();
+        return username;
     }
-    public Date getDate() {
+
+    public LocalDate getDate() {
         return date;
     }
-    public void setDate(Date date) {
+
+    public void setDate(LocalDate date) {
         this.date = date;
     }
+
+    public void setDate(String day, String month, String year) {
+        this.date = LocalDate.parse(day + "/" + month + "/" + year);
+    }
+
+    public void setDate(int day, int month, int year) {
+        this.date = LocalDate.of(day, month, year);
+    }
+
     public int getPartySize() {
         return partySize;
     }
+
     public void setPartySize(int partySize) {
         this.partySize = partySize;
     }
-    public Time getTime() {
+
+    public LocalTime getTime() {
         return time;
     }
-    public void setTime(Time time) {
+
+    public void setTime(LocalTime time) {
         this.time = time;
     }
+
+    public void setTime(String minute, String hour) {
+        this.time = LocalTime.parse(minute + "/" + hour);
+    }
+
+    public void setTime(int minute, int hour) {
+        this.time = LocalTime.of(minute, hour);
+    }
+
     public double getPrice() {
         return price;
     }
+
     public void setPrice(double price) {
         this.price = price;
     }
 
-    public String getStringDate() {
-        return date.toString();
+
+
+    public void writeToFile() {
+        try (PrintWriter pw = new PrintWriter(new FileWriter("Reservations/reservations.txt",true))){
+            String details = "\n";
+            details += username + "," + partySize + "," + price + "," + date + "," + time;
+            pw.write(details);
+
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
-    public String getStringTime() {
-        return time.toString();
+
+    public static Reservation[] readFromFile() throws FileNotFoundException {
+        ArrayList<Reservation> reservations = new ArrayList<>();
+        try (BufferedReader br = new BufferedReader(new FileReader("Reservations/reservations.txt"))) {
+            String line = br.readLine();
+            while (line != null) {
+                String username = line.split(",")[0];
+                int partySize = Integer.parseInt(line.split(",")[1]);
+                double price = Double.parseDouble(line.split(",")[2]);
+                LocalDate date = LocalDate.parse(line.split(",")[3]);
+                LocalTime time = LocalTime.parse(line.split(",")[4]);
+                reservations.add(new Reservation(username,partySize,price,date,time));
+                line = br.readLine();
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        return reservations.toArray(new Reservation[0]);
+    }
+
+    public String toString(){
+        return String.format("Reservation name: %s, Party size: %d, Price: $%.2f, Date: %s, Time: %s",username,partySize,price,date,time);
     }
 }

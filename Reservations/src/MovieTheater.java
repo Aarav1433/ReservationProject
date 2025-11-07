@@ -36,7 +36,6 @@ public class MovieTheater {
     }
 
 
-
     public void reserveSeat(int row, int col, Reservation reservation) {
         seats[row][col] = reservation;
     }

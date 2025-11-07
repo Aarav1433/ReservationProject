@@ -1,16 +1,19 @@
 import java.io.*;
+import java.util.Arrays;
+import java.util.UUID;
+
 
 
 public class User {
     private String username;
     private String password;
+    private String userId;
 
 
-    public User(String username, String password) throws IOException {
+    public User(String username, String password, String userId) throws IOException {
         this.username = username;
         this.password = password;
-
-
+        this.userId = userId;
     }
 
     public String getUsername() {
@@ -21,19 +24,26 @@ public class User {
         return password;
     }
 
-    public static int addUser(String username, String password) throws IOException {
+    public String getUserId() {
+        return userId;
+    }
+
+    public static User addUser(String username, String password) throws IOException {
         if (!userExists(username)) {
             PrintWriter pw = new PrintWriter(new FileWriter("Reservations/users.txt",true));
-            pw.write(username + "," + password+"\n");
+            //generate a unique id for every account added
+            //will be used to identify accounts when making reservations
+            UUID uuid = UUID.randomUUID();
+            pw.write(username + "," + password + "," + uuid.toString() + "\n");
             pw.close();
-            return 1;
+            return new User(username, password, uuid.toString());
         }
-        return 0;
+        return null;
     }
 
 
     public static boolean userExists(String username) throws IOException {
-        try (DataInputStream in = new DataInputStream(new FileInputStream("Reservations/users.txt"))) {
+        try (BufferedReader in = new BufferedReader(new FileReader("Reservations/users.txt"))) {
             String line = in.readLine();
 
             while (line != null) {
@@ -50,24 +60,29 @@ public class User {
     }
 
     public void printUsers() throws IOException {
-        try (DataInputStream in = new DataInputStream(new FileInputStream("Reservations/users.txt"))) {
-            String[] userDetails = in.readLine().split(",");
-            while (userDetails != null) {
-                System.out.printf("Username: %s, Password: %s, reservations: N/A\n", userDetails[0], userDetails[1]);
-                userDetails = in.readLine().split(",");
+        try (BufferedReader in = new BufferedReader(new FileReader("Reservations/users.txt"))) {
+            while (true) {
+                String line = in.readLine();
+                if (line == null) {
+                    break;
+                } else {
+                    String[] userDetails = line.split(",");
+                    System.out.printf("Username: %s, Password: %s, User ID: %s, reservations: N/A\n", userDetails[0], userDetails[1], userDetails[2]);
+                }
             }
         }
 
     }
 
     public static User login(String username, String password) throws IOException {
-        try (DataInputStream in = new DataInputStream(new FileInputStream("Reservations/users.txt"))) {
+        try (BufferedReader in = new BufferedReader(new FileReader("Reservations/users.txt"))) {
             String line = in.readLine();
             while (line != null) {
                 String user = line.split(",")[0];
                 String pass = line.split(",")[1];
+                String userId = line.split(",")[2];
                 if (user.equals(username) && pass.equals(password)) {
-                    return new User(username, password);
+                    return new User(username, password, userId);
                 }
                 line = in.readLine();
             }

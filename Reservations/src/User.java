@@ -137,9 +137,9 @@ public class User {
                 String pass = line.split(",")[1];
                 if (!username.equals(user)) {
                     newUsers += line + "\n";
-
                 } else if (!password.equals(pass)) {
                     success = 2;
+                    newUsers += line + "\n";
                 } else {
                     success = 1;
                 }

@@ -1,16 +1,12 @@
 import java.io.*;
 
-
 public class User {
     private String username;
     private String password;
 
-
     public User(String username, String password) throws IOException {
         this.username = username;
         this.password = password;
-
-
     }
 
     public String getUsername() {
@@ -30,7 +26,6 @@ public class User {
         }
         return 0;
     }
-
 
     public static boolean userExists(String username) throws IOException {
         try (DataInputStream in = new DataInputStream(new FileInputStream("Reservations/users.txt"))) {
@@ -74,6 +69,7 @@ public class User {
             return null;
         }
     }
+    
     public static int deleteUser(String username, String password) throws IOException {
         int success = 0;
 

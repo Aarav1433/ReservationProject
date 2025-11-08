@@ -17,6 +17,7 @@ public class Reservation implements Serializable {
         this.date = date;
         this.time = time;
     }
+    
     public String getUserName() {
         return username;
     }
@@ -68,8 +69,6 @@ public class Reservation implements Serializable {
     public void setPrice(double price) {
         this.price = price;
     }
-
-
 
     public void writeToFile() {
         try (PrintWriter pw = new PrintWriter(new FileWriter("Reservations/reservations.txt",true))){

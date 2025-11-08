@@ -139,8 +139,10 @@ public class User {
                     newUsers += line + "\n";
 
                 } else if (!password.equals(pass)) {
-                    return 2;
-                } else success = 1;
+                    success = 2;
+                } else {
+                    success = 1;
+                }
                 line = br.readLine();
             }
             br.close();

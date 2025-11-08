@@ -1,0 +1,11 @@
+TODO:
+Add conditionals:
+- Whether date is 30 days or less from current date
+- Whether time is valid
+- Whether seat is taken or not
+
+Getters:
+- Get seats available for time/date
+
+Variables:
+- Come up with variable price that changes based on time/availability

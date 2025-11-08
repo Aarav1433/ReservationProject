@@ -1,0 +1,58 @@
+Start server -->
+
+Connect with client(s): 
+1. User assignment 
+  - login
+    -ask for username and password
+    -check if username exists 
+    -check if password correct
+
+  -add new user
+    -ask for username and password
+    -check if username does not exist
+    -write user to file with unique ID
+
+2. User actions
+  -Create new reservation
+    - ask party size (int)
+    
+    - ask date of reservation (dropdown maybe?)
+      -check if date is valid
+      - check if date > 30 days away or date is in the past
+    
+    -ask time of reservation (dropdown, maybe 2 hour increments for per movie?) 
+      - check if time is valid
+      - check if time is within operating hours
+
+    -get price 
+      1. Get all reservations of date & time
+      2. Get all seats for that day and time
+      3. Get num of seats taken
+      **CHANGE IN FUTURE THIS IS EXAMPLE** - See graph for prices
+      Use equation P(x) = 19 + 10^(x/30), where x = 40 - number of seats taken
+
+    -ask for seats wanted
+        1. Get all reservations of date & time
+        2. Get all seats for that day and time
+        3. Mark those seats as invalid inputs for selection
+        - Check if seat is valid (e.g. is not 1000Q or taken)
+    
+    -User checkout actions (not implemented yet)
+    -Create new reservation with gathered info and write to file
+
+  -See current reservations for User
+    - Get all reservations for user
+    - print reservations
+
+  -Delete Reservation
+    - get all reservations for user.
+    -Either we can:
+      1. Make them into a numbered list and the user types the number they want deleted OR
+      2. Have them enter specific date and time of reservation they want to cancel
+    -refund user if they have to checkout?
+
+  -Delete User account
+    - Remove the user from the users list, as well as the reservations they have.
+
+    
+  

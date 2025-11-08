@@ -59,7 +59,7 @@ public class User {
         return false;
     }
 
-    public  void printUserInfo() throws IOException {
+    public void printUserInfo() throws IOException {
         try (BufferedReader in = new BufferedReader(new FileReader("Reservations/users.txt"))) {
             while (true) {
                 String line = in.readLine();

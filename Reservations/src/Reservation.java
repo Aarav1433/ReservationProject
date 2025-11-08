@@ -2,6 +2,7 @@ import java.io.*;
 import java.util.ArrayList;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 
 public class Reservation {
@@ -80,7 +81,28 @@ public class Reservation {
         this.seats = seats;
     }
 
+    public static Reservation[] getReservationsWithDate(LocalDate date) throws FileNotFoundException {
+        ArrayList<Reservation> reservationsOnDate = new ArrayList<>();
+        Reservation[] reservations = readFromFile();
+        for (Reservation reservation : reservations) {
+            if (reservation.getDate().equals(date)) {
+                reservationsOnDate.add(reservation);
+            }
+        }
+        return reservationsOnDate.toArray(new Reservation[0]);
+    }
 
+    public static ArrayList<String> getSeatsTaken(LocalDate date) throws FileNotFoundException {
+        Reservation[] reservations = getReservationsWithDate(date);
+        ArrayList<String> seatsTaken = new ArrayList<>();
+        for (Reservation reservation : reservations) {
+            for (String seat : reservation.getSeats()) {
+                seatsTaken.add(seat.trim());
+            }
+        }
+        return seatsTaken;
+
+    }
 
     public void writeToFile() {
         try (PrintWriter pw = new PrintWriter(new FileWriter("Reservations/reservations.txt",true))){
@@ -94,7 +116,6 @@ public class Reservation {
     }
     public static String[] getSeatArray(String line) {
         String arrayAsString = line.substring(line.indexOf("[")+1, line.indexOf("]"));
-        System.out.println(arrayAsString);
         String[] array = arrayAsString.trim().split(",");
         return array;
     }

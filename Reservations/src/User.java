@@ -48,7 +48,7 @@ public class User {
         return false;
     }
 
-    public void printUserInfo() throws IOException {
+    public static void printUserInfo() throws IOException {
         try (BufferedReader in = new BufferedReader(new FileReader("Reservations/users.txt"))) {
             while (true) {
                 String line = in.readLine();
@@ -126,7 +126,7 @@ public class User {
     }
 
     public String toString() {
-        return String.format("Current User: %s", username);
+        return String.format("Current User: %s%nPassword: %s%nPasskey: %s", username, password, uniquePasskey);
     }
 }
 

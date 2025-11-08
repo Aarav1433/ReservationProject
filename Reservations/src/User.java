@@ -18,12 +18,8 @@ public class User {
         return username;
     }
 
-    public static User addUser(String username, String password, String fileName) throws IOException {
-        return addUser(username, password, defaultFileName);
-    }
-
-    public static User addUser(String username, String password, String fileName) throws IOException {
-        return addUser(username, password, fileName, true);
+    public static User addUser(String username, String password) throws IOException {
+        return addUser(username, password, defaultFileName, true);
     }
 
     public static User addUser(String username, String password, String fileName, boolean append) throws IOException {

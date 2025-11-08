@@ -20,7 +20,7 @@ public class User {
 
     public static User addUser(String username, String password, String fileName) throws IOException {
         if (!userExists(username)) {
-            PrintWriter pw = new PrintWriter(new FileWriter(fileName,true));
+            PrintWriter pw = new PrintWriter(new FileWriter(fileName, true));
             //generate a unique id for every account added
             //will be used to allow users to log in a separate way if they forget user/pass
             UUID uuid = UUID.randomUUID();

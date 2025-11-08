@@ -6,7 +6,7 @@ public class User {
     private String username;
     private String password;
     private String uniquePasskey;
-    private final String fileName = "Reservations/users.txt";
+    private static final String defaultFileName = "Reservations/users.txt";
 
     private User(String username, String password, String uniquePasskey) throws IOException {
         this.username = username;
@@ -16,6 +16,10 @@ public class User {
 
     public String getUsername() {
         return username;
+    }
+
+    public static User addUser(String username, String password, String fileName) throws IOException {
+        return addUser(username, password, defaultFileName);
     }
 
     public static User addUser(String username, String password, String fileName) throws IOException {
@@ -33,7 +37,11 @@ public class User {
     }
 
     public static boolean userExists(String username) throws IOException {
-        try (BufferedReader in = new BufferedReader(new FileReader("Reservations/users.txt"))) {
+        return userExists(username, defaultFileName);
+    }
+
+    public static boolean userExists(String username, String fileName) throws IOException {
+        try (BufferedReader in = new BufferedReader(new FileReader(fileName))) {
             String line = in.readLine();
 
             while (line != null) {
@@ -50,7 +58,11 @@ public class User {
     }
 
     public static void printUserInfo() throws IOException {
-        try (BufferedReader in = new BufferedReader(new FileReader("Reservations/users.txt"))) {
+        printUserInfo(defaultFileName);
+    }
+    
+    public static void printUserInfo(String fileName) throws IOException {
+        try (BufferedReader in = new BufferedReader(new FileReader(fileName))) {
             while (true) {
                 String line = in.readLine();
                 if (line == null) {
@@ -64,7 +76,11 @@ public class User {
     }
 
     public static User login(String username, String password) throws IOException {
-        try (BufferedReader in = new BufferedReader(new FileReader("Reservations/users.txt"))) {
+        return login(username, password, defaultFileName);
+    }
+    
+    public static User login(String username, String password, String fileName) throws IOException {
+        try (BufferedReader in = new BufferedReader(new FileReader(fileName))) {
             String line = in.readLine();
             while (line != null) {
                 String user = line.split(",")[0];
@@ -81,7 +97,11 @@ public class User {
 
     //overload method to allow users to log in with unique passkey
     public static User login(String passkey) throws IOException {
-        try (BufferedReader in = new BufferedReader(new FileReader("Reservations/users.txt"))) {
+        return login(passkey, defaultFileName);
+    }
+    
+    public static User login(String passkey, String fileName) throws IOException {
+        try (BufferedReader in = new BufferedReader(new FileReader(fileName))) {
             String line = in.readLine();
             while (line != null) {
                 String user = line.split(",")[0];
@@ -96,11 +116,15 @@ public class User {
         }
     }
 
-    public static int deleteUser(String username, String password) throws IOException {
+    public static int deleteUser(String username, String password, String fileName) throws IOException {
+        return deleteUser(username, password, defaultFileName);
+    }
+    
+    public static int deleteUser(String username, String password, String fileName) throws IOException {
         int success = 0;
 
         try {
-            BufferedReader br = new BufferedReader(new FileReader("Reservations/users.txt"));
+            BufferedReader br = new BufferedReader(new FileReader(fileName));
             String line = br.readLine();
             String newUsers = "";
 
@@ -116,7 +140,7 @@ public class User {
                 line = br.readLine();
             }
             br.close();
-            PrintWriter pw = new PrintWriter("Reservations/users.txt");
+            PrintWriter pw = new PrintWriter(fileName);
             pw.write(newUsers);
             pw.close();
 

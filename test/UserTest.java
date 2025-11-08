@@ -1,13 +1,12 @@
 import static org.junit.Assert.*;
-
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import User;
 
 public class UserTest {
     private String testUsername = "alicia_keys";
@@ -119,5 +118,77 @@ public class UserTest {
         assertEquals(2, User.deleteUser(testUsername, "incorrectPwd", testFile));
         assertEquals(1, User.deleteUser(testUsername, testPassword, testFile));
         assertEquals(0, User.deleteUser(testUsername, testPassword, testFile));
+    }
+
+    /**
+     * Tests that null username is rejected
+     */
+    @Test
+    public void testAddUserNullUsername() throws IOException {
+        User user = User.addUser(null, "password", testFile, false);
+        assertNull(user);
+    }
+
+    /**
+     * Tests that null password is rejected
+     */
+    @Test
+    public void testAddUserNullPassword() throws IOException {
+        User user = User.addUser("username", null, testFile, false);
+        assertNull(user);
+    }
+
+    /**
+     * Tests that empty username is rejected
+     */
+    @Test
+    public void testAddUserEmptyUsername() throws IOException {
+        User user = User.addUser("", "password", testFile, false);
+        assertNull(user);
+    }
+
+    /**
+     * Tests that empty password is rejected
+     */
+    @Test
+    public void testAddUserEmptyPassword() throws IOException {
+        User user = User.addUser("username", "", testFile, false);
+        assertNull(user);
+    }
+
+    /**
+     * Tests that username with comma is rejected (breaks CSV)
+     */
+    @Test
+    public void testAddUserUsernameWithComma() throws IOException {
+        User user = User.addUser("user,name", "password", testFile, false);
+        assertNull(user);
+    }
+
+    /**
+     * Tests login with null username
+     */
+    @Test
+    public void testLoginNullUsername() throws IOException {
+        User user = User.login(null, "password", testFile);
+        assertNull(user);
+    }
+
+    /**
+     * Tests login with null password
+     */
+    @Test
+    public void testLoginNullPassword() throws IOException {
+        User user = User.login("username", null, testFile);
+        assertNull(user);
+    }
+
+    /**
+     * Tests deleteUser with null username
+     */
+    @Test
+    public void testDeleteUserNullUsername() throws IOException {
+        int result = User.deleteUser(null, "password", testFile);
+        assertEquals(0, result);
     }
 }

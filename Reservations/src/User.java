@@ -23,6 +23,24 @@ public class User {
     }
 
     public static User addUser(String username, String password, String fileName, boolean append) throws IOException {
+        // Null or empty username
+        if (username == null || username.trim().isEmpty()) {
+            System.out.println("Error: Username cannot be null or empty");
+            return null;
+        }
+        
+        // Null or empty password
+        if (password == null || password.trim().isEmpty()) {
+            System.out.println("Error: Password cannot be null or empty");
+            return null;
+        }
+        
+        // Username contains comma (breaks CSV format)
+        if (username.contains(",") || password.contains(",")) {
+            System.out.println("Error: Username and password cannot contain commas");
+            return null;
+        }
+        
         if (!userExists(username)) {
             PrintWriter pw = new PrintWriter(new FileWriter(fileName, append));
             //generate a unique id for every account added
@@ -41,6 +59,12 @@ public class User {
     }
 
     public static boolean userExists(String username, String fileName) throws IOException {
+        // EDGE CASE: File doesn't exist yet
+        File file = new File(fileName);
+        if (!file.exists()) {
+            return false;
+        }
+        
         try (BufferedReader in = new BufferedReader(new FileReader(fileName))) {
             String line = in.readLine();
 
@@ -80,6 +104,12 @@ public class User {
     }
     
     public static User login(String username, String password, String fileName) throws IOException {
+        // Null inputs
+        if (username == null || password == null) {
+            System.out.println("Error: Username and password cannot be null");
+            return null;
+        }
+    
         try (BufferedReader in = new BufferedReader(new FileReader(fileName))) {
             String line = in.readLine();
             while (line != null) {
@@ -101,6 +131,12 @@ public class User {
     }
     
     public static User login(String passkey, String fileName) throws IOException {
+        // Null inputs
+        if (passkey == null) {
+            System.out.println("Error: Username and password cannot be null");
+            return null;
+        }
+        
         try (BufferedReader in = new BufferedReader(new FileReader(fileName))) {
             String line = in.readLine();
             while (line != null) {

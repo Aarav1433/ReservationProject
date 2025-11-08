@@ -133,7 +133,7 @@ public class User {
     public static User login(String passkey, String fileName) throws IOException {
         // Null inputs
         if (passkey == null) {
-            System.out.println("Error: Username and password cannot be null");
+            System.out.println("Error: Passkey cannot be null");
             return null;
         }
         

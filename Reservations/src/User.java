@@ -7,7 +7,7 @@ public class User {
     private String password;
     private String uniquePasskey;
 
-    public User(String username, String password, String uniquePasskey) throws IOException {
+    private User(String username, String password, String uniquePasskey) throws IOException {
         this.username = username;
         this.password = password;
         this.uniquePasskey = uniquePasskey;
@@ -15,14 +15,6 @@ public class User {
 
     public String getUsername() {
         return username;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public String getUniquePasskey() {
-        return uniquePasskey;
     }
 
     public static User addUser(String username, String password) throws IOException {
@@ -33,6 +25,7 @@ public class User {
             UUID uuid = UUID.randomUUID();
             pw.write(username + "," + password + "," + uuid.toString() + "\n");
             pw.close();
+            System.out.printf("Remember your passkey: %s%n", uuid);
             return new User(username, password, uuid.toString());
         }
         return null;
@@ -63,7 +56,7 @@ public class User {
                     break;
                 } else {
                     String[] userDetails = line.split(",");
-                    System.out.printf("Username: %s, Password: %s, User passkey: %s\n", userDetails[0], userDetails[1], userDetails[2]);
+                    System.out.printf("Username: %s%n", userDetails[0]);
                 }
             }
         }

@@ -6,6 +6,7 @@ public class User {
     private String username;
     private String password;
     private String uniquePasskey;
+    private final String fileName = "Reservations/users.txt";
 
     private User(String username, String password, String uniquePasskey) throws IOException {
         this.username = username;
@@ -17,9 +18,9 @@ public class User {
         return username;
     }
 
-    public static User addUser(String username, String password) throws IOException {
+    public static User addUser(String username, String password, String fileName) throws IOException {
         if (!userExists(username)) {
-            PrintWriter pw = new PrintWriter(new FileWriter("Reservations/users.txt",true));
+            PrintWriter pw = new PrintWriter(new FileWriter(fileName,true));
             //generate a unique id for every account added
             //will be used to allow users to log in a separate way if they forget user/pass
             UUID uuid = UUID.randomUUID();

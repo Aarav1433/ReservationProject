@@ -6,17 +6,17 @@ public class MovieTheater {
         for (int i = 0; i < seats.length; i++) {
             for (int j = 0; j < seats[i].length; j++) {
                 if (seats[i][j] == null) {
-                    System.out.printf("* ");
+                    System.out.print("* ");
                 }
-                else System.out.printf("%s ","X");
+                else System.out.print("X ");
             }
             System.out.println();
         }
     }
 
     public double getSeatPrice() {
-        System.out.println("Seats taken: "+getSeatsReserved());
-        return 19 + Math.pow(10, ((double) getSeatsReserved() /28));
+        System.out.println("Seats taken: " + getSeatsReserved());
+        return 19 + Math.round(Math.pow(10, ((double) getSeatsReserved() / 28)) * 100.0) / 100.0;
     }
 
     public int getSeatsReserved() {

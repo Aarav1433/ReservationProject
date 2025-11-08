@@ -19,8 +19,8 @@ public class User {
 
     public static int addUser(String username, String password) throws IOException {
         if (!userExists(username)) {
-            PrintWriter pw = new PrintWriter(new FileWriter("Reservations/users.txt",true));
-            pw.write(username + "," + password+"\n");
+            PrintWriter pw = new PrintWriter(new FileWriter("Reservations/users.txt", true));
+            pw.write(username + "," + password + "\n");
             pw.close();
             return 1;
         }

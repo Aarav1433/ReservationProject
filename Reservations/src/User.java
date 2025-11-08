@@ -121,8 +121,7 @@ public class User {
                 if (!username.equals(user)) {
                     newUsers += line + "\n";
 
-                }
-                else if (!password.equals(pass)) {
+                } else if (!password.equals(pass)) {
                     return 2;
                 } else success = 1;
                 line = br.readLine();

@@ -1,5 +1,6 @@
 import java.io.IOException;
 import java.sql.SQLOutput;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Scanner;
@@ -15,6 +16,7 @@ public class UserDriver {
             "3: See reservations\n";
     public static void main(String[] args) throws IOException {
         Scanner input = new Scanner(System.in);
+
         int choice;
         do {
             System.out.println(WELCOME_MESSAGE);
@@ -29,25 +31,30 @@ public class UserDriver {
                 int partySize = input.nextInt();
 
                 System.out.println("Date of reservation (Write as yyyy-mm-dd):");
-                LocalDate date = LocalDate.parse(input.next());
+                String date  = input.next();
 
                 System.out.println("Time of reservation (Write as hh:mm):");
-                LocalTime time = LocalTime.parse(input.next());
+                String time = input.next();
+                LocalDateTime dateTime = LocalDateTime.of(LocalDate.parse(date), LocalTime.parse(time));
 
                 String[] seats = new String[partySize];
                 int count = 0;
+                ArrayList<String> seatsTaken = Reservation.getSeatsTaken(dateTime);
+                System.out.println(seatsTaken);
                 while (count < seats.length) {
-                    System.out.println("Select seat "+ (count + 1) +" (e.g. '4B'): ");
+                    System.out.println("Select seat " + (count + 1) + " (e.g. '4B'): ");
                     String seat = input.next();
-                    seats[count++] = seat;
+                    if (!Reservation.isValidSeat(seat)) {
+                        System.out.println("Error, invalid seat name!");
+                    } else if (!seatsTaken.contains(seat)) {
+                        seats[count++] = seat;
+                        seatsTaken.add(seat);
+                    } else System.out.println("Error, seat already taken please pick another seat!");
+
                 }
 
-                Reservation reservation = new Reservation(username,partySize,10,date,time,seats);
+                Reservation reservation = new Reservation(username, partySize, 10, dateTime, seats);
                 reservation.writeToFile();
-
-
-
-
 
 
         }

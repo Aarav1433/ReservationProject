@@ -2,13 +2,10 @@ import java.io.*;
 import java.util.Arrays;
 import java.util.UUID;
 
-
-
 public class User {
     private String username;
     private String password;
     private String uniquePasskey;
-
 
     public User(String username, String password, String uniquePasskey) throws IOException {
         this.username = username;
@@ -40,7 +37,6 @@ public class User {
         }
         return null;
     }
-
 
     public static boolean userExists(String username) throws IOException {
         try (BufferedReader in = new BufferedReader(new FileReader("Reservations/users.txt"))) {

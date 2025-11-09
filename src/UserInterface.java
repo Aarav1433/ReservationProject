@@ -1,7 +1,3 @@
-package interfaces;
-
-import java.io.IOException;
-
 public interface UserInterface {
 
     /**
@@ -21,13 +17,6 @@ public interface UserInterface {
      * @return unique UUID
      */
     String getUniquePasskey();
-
-    /**
-     * displays string representation of this user
-     * to console
-     * @throws IOException
-     */
-    void printUserInfo() throws IOException;
 
     /**
      * returns this user's string representation

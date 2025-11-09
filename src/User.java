@@ -1,7 +1,7 @@
 import java.io.*;
 import java.util.UUID;
 
-public class User {
+public class User implements UserInterface {
     private String username;
     private String password;
     private String uniquePasskey;

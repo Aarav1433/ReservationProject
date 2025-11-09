@@ -3,7 +3,7 @@ import java.util.ArrayList;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-public class Reservation implements Serializable {
+public class Reservation implements Serializable, ReservationInterface {
     private String username;
     private int partySize;
     private double price;

@@ -12,6 +12,7 @@ public class Reservation {
     private double price;
     private LocalDateTime dateTime;
     private String[] seats;
+    private String fileName = "Reservations/reservations.txt";
 
     public static final String seatNames =
             "1A, 2A, 3A, 4A, 5A, 6A, 7A, 8A, 9A, 10A, " +
@@ -26,14 +27,17 @@ public class Reservation {
         this.dateTime = dateTime;
         this.seats = seats;
     }
+    
     public String getUserName() {
         return username;
     }
+    
     public static boolean isValidSeat(String seatName) {
         List<String> seatNameList = Arrays.asList(seatNames.split(", "));
         return seatNameList.contains(seatName);
 
     }
+    
     public LocalDateTime getDateTime() {
         return dateTime;
     }
@@ -74,7 +78,6 @@ public class Reservation {
         this.seats = seats;
     }
 
-
     public static ArrayList<String> getSeatsTaken(LocalDateTime dateTime) throws FileNotFoundException {
         ArrayList<Reservation> reservationsOnDate = new ArrayList<>();
         Reservation[] reservations = readFromFile();
@@ -96,28 +99,36 @@ public class Reservation {
             }
         }
         return seatsTaken;
-
     }
 
     public void writeToFile() {
-        try (PrintWriter pw = new PrintWriter(new FileWriter("Reservations/reservations.txt",true))){
+        writeToFile(fileName);
+    }
+    
+    public void writeToFile(String f) {
+        try (PrintWriter pw = new PrintWriter(new FileWriter(f, true))){
             String details = "";
-            details += username + "," + partySize + "," + price + "," + dateTime + "," + Arrays.toString(seats)+"\n";
+            details += username + "," + partySize + "," + price + "," + dateTime + "," + Arrays.toString(seats) + "\n";
             pw.write(details);
 
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
+    
     public static String[] getSeatArray(String line) {
-        String arrayAsString = line.substring(line.indexOf("[")+1, line.indexOf("]"));
+        String arrayAsString = line.substring(line.indexOf("[") + 1, line.indexOf("]"));
         String[] array = arrayAsString.trim().split(",");
         return array;
     }
 
     public static Reservation[] readFromFile() throws FileNotFoundException {
+        readFromFile(fileName);
+    }
+
+    public static Reservation[] readFromFile(String f) throws FileNotFoundException {
         ArrayList<Reservation> reservations = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new FileReader("Reservations/reservations.txt"))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(f))) {
             String line = br.readLine();
             if (line == null || line.isEmpty()) {
                 return null;
@@ -128,7 +139,7 @@ public class Reservation {
                 double price = Double.parseDouble(line.split(",")[2]);
                 LocalDateTime dateTime = LocalDateTime.parse(line.split(",")[3]);
                 String[] seats = getSeatArray(line);
-                reservations.add(new Reservation(username,partySize,price,dateTime,seats));
+                reservations.add(new Reservation(username, partySize, price, dateTime, seats));
                 line = br.readLine();
             }
         } catch (IOException e) {
@@ -138,6 +149,6 @@ public class Reservation {
     }
 
     public String toString(){
-        return String.format("Reservation name: %s, Party size: %d, Price: $%.2f, DateTime: %s",username,partySize,price,dateTime);
+        return String.format("Reservation name: %s, Party size: %d, Price: $%.2f, DateTime: %s", username, partySize, price, dateTime);
     }
 }

@@ -1,5 +1,3 @@
-import Reservation;
-
 public interface MovieTheaterInterface {
 
     /**

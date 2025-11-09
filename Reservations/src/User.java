@@ -3,7 +3,10 @@ package src;
 import java.io.*;
 import java.util.UUID;
 
-
+/**
+ * This class represents the User in our application, which consists of various
+ * methods, such as creation, deletion, getters, etc.
+ */
 public class User {
     private String username;
     private String password;
@@ -16,14 +19,35 @@ public class User {
         this.uniquePasskey = uniquePasskey;
     }
 
+    /**
+     * Gets the username of the User
+     * @return
+     */
     public String getUsername() {
         return username;
     }
 
+    /**
+     * Method overload for addUser()
+     * @param username
+     * @param password
+     * @return User
+     * @throws IOException
+     */
     public static User addUser(String username, String password) throws IOException {
         return addUser(username, password, defaultFile, true);
     }
 
+    /**
+     * Writes the current User object to the designated file. Consists of checks
+     * to ensure program executes smoothly.
+     * @param username
+     * @param password
+     * @param fileName
+     * @param append
+     * @return User
+     * @throws IOException
+     */
     public static User addUser(String username, String password, File fileName, boolean append) throws IOException {
         // Null or empty username
         if (username == null || username.trim().isEmpty()) {
@@ -56,10 +80,22 @@ public class User {
         return null;
     }
 
+    /**
+     * Method overload for userExists()
+     * @param username
+     * @return boolean
+     * @throws IOException
+     */
     public static boolean userExists(String username) throws IOException {
         return userExists(username, defaultFile);
     }
-
+    /**
+     * Method to check if a user is in the file
+     * @param username
+     * @param file
+     * @return boolean
+     * @throws IOException
+     */
     public static boolean userExists(String username, File file) throws IOException {
         // EDGE CASE: File doesn't exist yet
         if (!file.exists()) {
@@ -82,10 +118,19 @@ public class User {
         return false;
     }
 
+    /**
+     * Overload method for printUserInfo()
+     * @throws IOException
+     */
     public static void printUserInfo() throws IOException {
         printUserInfo(defaultFile);
     }
-    
+
+    /**
+     * Iterates through the given file, and reads the username of each user
+     * @param file
+     * @throws IOException
+     */
     public static void printUserInfo(File file) throws IOException {
         try (BufferedReader in = new BufferedReader(new FileReader(file))) {
             while (true) {
@@ -100,10 +145,26 @@ public class User {
         }
     }
 
+    /**
+     * Method overload for login()
+     * @param username
+     * @param password
+     * @return User
+     * @throws IOException
+     */
     public static User login(String username, String password) throws IOException {
         return login(username, password, defaultFile);
     }
-    
+
+    /**
+     * Login method that uses username and password, and ensures that
+     * the username and password are not null.
+     * @param username
+     * @param password
+     * @param file
+     * @return User
+     * @throws IOException
+     */
     public static User login(String username, String password, File file) throws IOException {
         // Null inputs
         if (username == null || password == null) {
@@ -126,11 +187,21 @@ public class User {
         }
     }
 
-    //overload method to allow users to log in with unique passkey
+    /**
+     * Method overload for login()
+     * @param passkey
+     * @return
+     * @throws IOException
+     */
     public static User login(String passkey) throws IOException {
         return login(passkey, defaultFile);
     }
-    
+    /**
+     * Login method that takes a passkey rather than username and password
+     * @param passkey
+     * @return
+     * @throws IOException
+     */
     public static User login(String passkey, File file) throws IOException {
         try (BufferedReader in = new BufferedReader(new FileReader(file))) {
             String line = in.readLine();
@@ -147,7 +218,14 @@ public class User {
         }
     }
 
-    
+    /**
+     * Method that removes a user from the file
+     * @param username
+     * @param password
+     * @param file
+     * @return int
+     * @throws IOException
+     */
     public static int deleteUser(String username, String password, File file) throws IOException {
         int success = 0;
 
@@ -180,6 +258,10 @@ public class User {
         return success;
     }
 
+    /**
+     * Prints the user information in a human-readable format
+     * @return String
+     */
     public String toString() {
         return String.format("Current User: %s%nPassword: %s%nPasskey: %s", username, password, uniquePasskey);
     }

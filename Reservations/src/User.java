@@ -1,12 +1,14 @@
+package src;
+
 import java.io.*;
-import java.util.Arrays;
 import java.util.UUID;
+
 
 public class User {
     private String username;
     private String password;
     private String uniquePasskey;
-    private static final String defaultFileName = "Reservations/users.txt";
+    private static final File defaultFile = new File("Reservations/users.txt");
 
     private User(String username, String password, String uniquePasskey) throws IOException {
         this.username = username;
@@ -19,10 +21,10 @@ public class User {
     }
 
     public static User addUser(String username, String password) throws IOException {
-        return addUser(username, password, defaultFileName, true);
+        return addUser(username, password, defaultFile, true);
     }
 
-    public static User addUser(String username, String password, String fileName, boolean append) throws IOException {
+    public static User addUser(String username, String password, File fileName, boolean append) throws IOException {
         // Null or empty username
         if (username == null || username.trim().isEmpty()) {
             System.out.println("Error: Username cannot be null or empty");
@@ -55,17 +57,16 @@ public class User {
     }
 
     public static boolean userExists(String username) throws IOException {
-        return userExists(username, defaultFileName);
+        return userExists(username, defaultFile);
     }
 
-    public static boolean userExists(String username, String fileName) throws IOException {
+    public static boolean userExists(String username, File file) throws IOException {
         // EDGE CASE: File doesn't exist yet
-        File file = new File(fileName);
         if (!file.exists()) {
             return false;
         }
         
-        try (BufferedReader in = new BufferedReader(new FileReader(fileName))) {
+        try (BufferedReader in = new BufferedReader(new FileReader(file))) {
             String line = in.readLine();
 
             while (line != null) {
@@ -82,11 +83,11 @@ public class User {
     }
 
     public static void printUserInfo() throws IOException {
-        printUserInfo(defaultFileName);
+        printUserInfo(defaultFile);
     }
     
-    public static void printUserInfo(String fileName) throws IOException {
-        try (BufferedReader in = new BufferedReader(new FileReader(fileName))) {
+    public static void printUserInfo(File file) throws IOException {
+        try (BufferedReader in = new BufferedReader(new FileReader(file))) {
             while (true) {
                 String line = in.readLine();
                 if (line == null) {
@@ -100,17 +101,17 @@ public class User {
     }
 
     public static User login(String username, String password) throws IOException {
-        return login(username, password, defaultFileName);
+        return login(username, password, defaultFile);
     }
     
-    public static User login(String username, String password, String fileName) throws IOException {
+    public static User login(String username, String password, File file) throws IOException {
         // Null inputs
         if (username == null || password == null) {
             System.out.println("Error: Username and password cannot be null");
             return null;
         }
     
-        try (BufferedReader in = new BufferedReader(new FileReader(fileName))) {
+        try (BufferedReader in = new BufferedReader(new FileReader(file))) {
             String line = in.readLine();
             while (line != null) {
                 String user = line.split(",")[0];
@@ -127,24 +128,18 @@ public class User {
 
     //overload method to allow users to log in with unique passkey
     public static User login(String passkey) throws IOException {
-        return login(passkey, defaultFileName);
+        return login(passkey, defaultFile);
     }
     
-    public static User login(String passkey, String fileName) throws IOException {
-        // Null inputs
-        if (passkey == null) {
-            System.out.println("Error: Passkey cannot be null");
-            return null;
-        }
-        
-        try (BufferedReader in = new BufferedReader(new FileReader(fileName))) {
+    public static User login(String passkey, File file) throws IOException {
+        try (BufferedReader in = new BufferedReader(new FileReader(file))) {
             String line = in.readLine();
             while (line != null) {
                 String user = line.split(",")[0];
                 String pass = line.split(",")[1];
-                String uniquePasskey = line.split(",")[2];
-                if (uniquePasskey.equals(passkey)) {
-                    return new User(user, pass, uniquePasskey);
+                String key = line.split(",")[2];
+                if (key.equals(passkey)) {
+                    return new User(user, pass, key);
                 }
                 line = in.readLine();
             }
@@ -152,15 +147,12 @@ public class User {
         }
     }
 
-    public static int deleteUser(String username, String password, String fileName) throws IOException {
-        return deleteUser(username, password, defaultFileName);
-    }
     
-    public static int deleteUser(String username, String password, String fileName) throws IOException {
+    public static int deleteUser(String username, String password, File file) throws IOException {
         int success = 0;
 
         try {
-            BufferedReader br = new BufferedReader(new FileReader(fileName));
+            BufferedReader br = new BufferedReader(new FileReader(file));
             String line = br.readLine();
             String newUsers = "";
 
@@ -178,7 +170,7 @@ public class User {
                 line = br.readLine();
             }
             br.close();
-            PrintWriter pw = new PrintWriter(fileName);
+            PrintWriter pw = new PrintWriter(file);
             pw.write(newUsers);
             pw.close();
 

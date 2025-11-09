@@ -1,6 +1,9 @@
+package src;
+
 import static org.junit.Assert.*;
 
 import org.junit.After;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -13,7 +16,7 @@ public class UserTest {
     private String testUsername = "alicia_keys";
     private String testPassword = "password1234";
     private String testPasskey;
-    private final String testFile = "test.txt";
+    private final File testFile = new File("Reservations/test.txt");
     private User testUser;
 
     /**
@@ -23,9 +26,8 @@ public class UserTest {
      */
     @Before
     public void setUp() throws IOException {
-        File file = new File(testFile);
-        if (file.exists()) {
-            file.delete();
+        if (testFile.exists()) {
+            testFile.delete();
         }
 
         testUser = User.addUser(testUsername, testPassword, testFile, false);
@@ -41,9 +43,8 @@ public class UserTest {
      */
     @After
     public void tearDown() {
-        File file = new File(testFile);
-        if (file.exists()) {
-            file.delete();
+        if (testFile.exists()) {
+            testFile.delete();
         }
     }
 
@@ -61,7 +62,7 @@ public class UserTest {
      */
     @Test
     public void testUser() {
-        assertNotNull(testUser);
+        Assert.assertNotNull(testUser);
         assertEquals(String.format("Current User: %s%nPassword: %s%nPasskey: %s", testUsername, testPassword,
                 testPasskey), testUser.toString());
     }
@@ -73,7 +74,7 @@ public class UserTest {
      */
     @Test
     public void testUserExists() throws IOException {
-        assertTrue(User.userExists(testUsername, testFile));
+        Assert.assertTrue(User.userExists(testUsername, testFile));
     }
 
     /**
@@ -82,8 +83,8 @@ public class UserTest {
      */
     @Test
     public void testFileContent() throws IOException {
-        List<String> lines = Files.readAllLines(Path.of(testFile));
-        assertTrue(lines.get(0).contains(String.format("%s,%s", testUsername, testPassword)));
+        List<String> lines = Files.readAllLines(testFile.toPath());
+        Assert.assertTrue(lines.get(0).contains(String.format("%s,%s", testUsername, testPassword)));
     }
 
     /**
@@ -91,12 +92,12 @@ public class UserTest {
      * value to the terminal
      */
     @Test
-    public void testPrintUserInfo() {
+    public void testPrintUserInfo() throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         System.setOut(new PrintStream(out));
         User.printUserInfo(testFile);
         String temp = out.toString();
-        assertTrue(temp.equals(String.format("Username: %s%n", testUsername)));
+        Assert.assertTrue(temp.equals(String.format("Username: %s%n", testUsername)));
         System.setOut(System.out);
     }
 
@@ -105,7 +106,7 @@ public class UserTest {
      * user with both the signatures.
      */
     @Test
-    public void testLogin() {
+    public void testLogin() throws IOException {
         assertEquals(testUser, User.login(testUsername, testPassword, testFile));
         assertEquals(testUser, User.login(testPasskey, testFile));
     }
@@ -115,7 +116,7 @@ public class UserTest {
      * tests if deleteUser() deletes the user passed.
      */
     @Test
-    public void testDeleteUser() {
+    public void testDeleteUser() throws IOException {
         assertEquals(2, User.deleteUser(testUsername, "incorrectPwd", testFile));
         assertEquals(1, User.deleteUser(testUsername, testPassword, testFile));
         assertEquals(0, User.deleteUser(testUsername, testPassword, testFile));

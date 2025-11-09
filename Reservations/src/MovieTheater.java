@@ -1,3 +1,5 @@
+package src;
+
 public class MovieTheater {
     private Reservation[][] seats = new  Reservation[4][10];
 

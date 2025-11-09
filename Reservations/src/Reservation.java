@@ -7,13 +7,21 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * This class represents a Reservation that a User can make,
+ * storing username, party size, price, datetime, and seats reserved.
+ *
+ * @version 11-09-2025
+ *
+ */
 public class Reservation {
     private final String username;
     private int partySize;
     private double price;
     private LocalDateTime dateTime;
     private String[] seats;
-    private static final String fileName = "Reservations/reservations.txt";
+    private static File defaultFile = new File("Reservations/reservations.txt");
+
 
     public static final String seatNames =
             "1A, 2A, 3A, 4A, 5A, 6A, 7A, 8A, 9A, 10A, " +
@@ -29,70 +37,88 @@ public class Reservation {
         this.seats = seats;
     }
 
+    /**
+     * Gets the username of the reservation creator
+     * @return username
+     */
     public String getUserName() {
         return username;
     }
 
+    /**
+     * Ensures the seat selected is valid
+     * @param seatName
+     * @return
+     */
     public static boolean isValidSeat(String seatName) {
         List<String> seatNameList = Arrays.asList(seatNames.split(", "));
         return seatNameList.contains(seatName);
 
     }
 
+    /**
+     * Gets the DateTime object of the reservation
+     * @return dateTime
+     */
     public LocalDateTime getDateTime() {
         return dateTime;
     }
 
-    public void setDateTime(LocalDateTime dateTime) {
-        this.dateTime = dateTime;
-    }
-
-    public void setDateTime(String day, String month, String year, String hour, String minute) {
-        this.dateTime = LocalDateTime.parse(day + "/" + month + "/" + year  + "/" + hour + "/" + minute);
-    }
-
-    public void setDateTime(int day, int month, int year, int hour, int minute) {
-        this.dateTime = LocalDateTime.of(day, month, year,hour,minute);
-    }
-
+    /**
+     * Gets the party size of the reservation
+     * @return partySize
+     */
     public int getPartySize() {
         return partySize;
     }
 
-    public void setPartySize(int partySize) {
-        this.partySize = partySize;
-    }
-
+    /**
+     * Gets the price of EACH seat in the reservation.
+     * @return price
+     */
     public double getPrice() {
         return price;
     }
 
-    public void setPrice(double price) {
-        this.price = price;
-    }
-
+    /**
+     * Gets the array of seats that are reserved
+     * @return seats
+     */
     public String[] getSeats() {
         return seats;
     }
 
-    public void setSeats(String[] seats) {
-        this.seats = seats;
+    /**
+     * Method overload for getSeatsTaken()
+     * @param dateTime
+     * @return ArrayList of seats
+     * @throws FileNotFoundException
+     */
+    public static ArrayList<String> getSeatsTaken(LocalDateTime dateTime) throws FileNotFoundException {
+        return getSeatsTaken(dateTime, defaultFile);
     }
 
-    public static ArrayList<String> getSeatsTaken(LocalDateTime dateTime) throws FileNotFoundException {
+    /**
+     * Gets the seats taken for a specific date and time at the theater.
+     * Does this by reading the reservations file and finds all the reservations with the
+     * same date and time, then returns a list of the seats that are unavailable
+     * @param dateTime
+     * @param file
+     * @return ArrayList of seats
+     * @throws FileNotFoundException
+     */
+    public static ArrayList<String> getSeatsTaken(LocalDateTime dateTime, File file) throws FileNotFoundException {
         ArrayList<Reservation> reservationsOnDate = new ArrayList<>();
-        Reservation[] reservations = readFromFile(fileName);
+        Reservation[] reservations = readFromFile(file);
         if (reservations == null) {
-            return null;
+            return new ArrayList<>();
         }
         for (Reservation reservation : reservations) {
             if (reservation.getDateTime().equals(dateTime)) {
                 reservationsOnDate.add(reservation);
             }
         }
-        if (reservations == null) {
-            return new ArrayList<>();
-        }
+
         ArrayList<String> seatsTaken = new ArrayList<>();
         for (Reservation reservation : reservationsOnDate) {
             for (String seat : reservation.getSeats()) {
@@ -102,11 +128,19 @@ public class Reservation {
         return seatsTaken;
     }
 
+    /**
+     * Method overload for writeToFile()
+     */
     public void writeToFile() {
-        writeToFile(fileName);
+        writeToFile(defaultFile);
     }
 
-    public void writeToFile(String f) {
+    /**
+     * writes the current reservation object to the file in the format below:
+     * username, party_size, price, date_time, seats
+     * @param f
+     */
+    public void writeToFile(File f) {
         try (PrintWriter pw = new PrintWriter(new FileWriter(f, true))){
             String details = "";
             details += username + "," + partySize + "," + price + "," + dateTime + "," + Arrays.toString(seats) + "\n";
@@ -117,14 +151,26 @@ public class Reservation {
         }
     }
 
+    /**
+     * Helper method that gets a seat array based on the string format in
+     * the reservations text file
+     * @param line
+     * @return Array of seats
+     */
     public static String[] getSeatArray(String line) {
         String arrayAsString = line.substring(line.indexOf("[") + 1, line.indexOf("]"));
         String[] array = arrayAsString.trim().split(",");
         return array;
     }
 
-
-    public static Reservation[] readFromFile(String f) throws FileNotFoundException {
+    /**
+     * Opens the file and iterates through each line, and declares each of the variables
+     * inside the file
+     * @param f
+     * @return Reservation[]
+     * @throws FileNotFoundException
+     */
+    public static Reservation[] readFromFile(File f) throws FileNotFoundException {
         ArrayList<Reservation> reservations = new ArrayList<>();
         try (BufferedReader br = new BufferedReader(new FileReader(f))) {
             String line = br.readLine();
@@ -146,7 +192,11 @@ public class Reservation {
         return reservations.toArray(new Reservation[0]);
     }
 
+    /**
+     * Prints the reservation object in a user-friendly format
+     * @return String
+     */
     public String toString(){
-        return String.format("Reservation name: %s, Party size: %d, Price: $%.2f, DateTime: %s", username, partySize, price, dateTime);
+        return String.format("Reservation name: %s, Party size: %d, Price: $%.2f, DateTime: %s, Seats: %s", username, partySize, price, dateTime, Arrays.toString(seats));
     }
 }

@@ -107,8 +107,8 @@ public class UserTest {
      */
     @Test
     public void testLogin() throws IOException {
-        assertEquals(testUser, User.login(testUsername, testPassword, testFile));
-        assertEquals(testUser, User.login(testPasskey, testFile));
+        assertEquals(testUser.toString(), User.login(testUsername, testPassword, testFile).toString());
+        assertEquals(testUser.toString(), User.login(testPasskey, testFile).toString());
     }
 
     /**

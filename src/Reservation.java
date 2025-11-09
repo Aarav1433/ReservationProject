@@ -9,10 +9,11 @@ public class Reservation implements Serializable {
     private double price;
     private LocalDate date;
     private LocalTime time;
+    private static String fileName = "database/reservations.txt";
 
     public Reservation(String username, int partySize, double price, LocalDate date, LocalTime time) {
         this.username = username;
-        this.partySize = partySize;
+        this.partySize = partySize > 0 ? partySize : 1;  // checks if partySize is positive, if not, default to 1
         this.price = price;
         this.date = date;
         this.time = time;
@@ -30,12 +31,14 @@ public class Reservation implements Serializable {
         this.date = date;
     }
 
-    public void setDate(String day, String month, String year) {
-        this.date = LocalDate.parse(day + "/" + month + "/" + year);
+    public void setDate(String year, String month, String day) {
+        this.date = LocalDate.of(Integer.parseInt(year),
+                Integer.parseInt(month),
+                Integer.parseInt(day));
     }
 
-    public void setDate(int day, int month, int year) {
-        this.date = LocalDate.of(day, month, year);
+    public void setDate(int year, int month, int day) {
+        this.date = LocalDate.of(year, month, day);
     }
 
     public int getPartySize() {
@@ -43,7 +46,8 @@ public class Reservation implements Serializable {
     }
 
     public void setPartySize(int partySize) {
-        this.partySize = partySize;
+        // checks if partySize is positive, if not, default to 1
+        this.partySize = partySize > 0 ? partySize : 1;
     }
 
     public LocalTime getTime() {
@@ -54,12 +58,13 @@ public class Reservation implements Serializable {
         this.time = time;
     }
 
-    public void setTime(String minute, String hour) {
-        this.time = LocalTime.parse(minute + "/" + hour);
+    public void setTime(String hour, String minute) {
+        this.time = LocalTime.of(Integer.parseInt(hour),
+                Integer.parseInt(minute));
     }
 
-    public void setTime(int minute, int hour) {
-        this.time = LocalTime.of(minute, hour);
+    public void setTime(int hour, int minute) {
+        this.time = LocalTime.of(hour, minute);
     }
 
     public double getPrice() {
@@ -71,19 +76,26 @@ public class Reservation implements Serializable {
     }
 
     public void writeToFile() {
-        try (PrintWriter pw = new PrintWriter(new FileWriter("Reservations/reservations.txt",true))){
-            String details = "\n";
-            details += username + "," + partySize + "," + price + "," + date + "," + time;
-            pw.write(details);
+        writeToFile(fileName);
+    }
 
+    public void writeToFile(String f) {
+        try (PrintWriter pw = new PrintWriter(new FileWriter(f,true))){
+            String details = "";
+            details += username + "," + partySize + "," + price + "," + date + "," + time;
+            pw.println(details);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
 
     public static Reservation[] readFromFile() throws FileNotFoundException {
+        return readFromFile(fileName);
+    }
+
+    public static Reservation[] readFromFile(String f) throws FileNotFoundException {
         ArrayList<Reservation> reservations = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new FileReader("Reservations/reservations.txt"))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(f))) {
             String line = br.readLine();
             while (line != null) {
                 String username = line.split(",")[0];

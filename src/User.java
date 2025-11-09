@@ -1,12 +1,10 @@
 import java.io.*;
-import java.util.Arrays;
 import java.util.UUID;
 
 public class User {
     private String username;
     private String password;
     private String uniquePasskey;
-    private static final String defaultFileName = "Reservations/users.txt";
 
     private User(String username, String password, String uniquePasskey) throws IOException {
         this.username = username;
@@ -18,19 +16,23 @@ public class User {
         return username;
     }
 
-    public static User addUser(String username, String password) throws IOException {
-        return addUser(username, password, defaultFileName, true);
+    public String getPassword() {
+        return password;
     }
 
-    public static User addUser(String username, String password, String fileName, boolean append) throws IOException {
+    public String getUniquePasskey() {
+        return uniquePasskey;
+    }
+
+    public static User addUser(String username, String password, String fileName) throws IOException {
         // Null or empty username
-        if (username == null || username.trim().isEmpty()) {
+        if (username == null || username.isEmpty()) {
             System.out.println("Error: Username cannot be null or empty");
             return null;
         }
         
         // Null or empty password
-        if (password == null || password.trim().isEmpty()) {
+        if (password == null || password.isEmpty()) {
             System.out.println("Error: Password cannot be null or empty");
             return null;
         }
@@ -41,21 +43,16 @@ public class User {
             return null;
         }
         
-        if (!userExists(username)) {
-            PrintWriter pw = new PrintWriter(new FileWriter(fileName, append));
+        if (!userExists(username, fileName)) {
+            PrintWriter pw = new PrintWriter(new FileWriter(fileName, true));
             //generate a unique id for every account added
             //will be used to allow users to log in a separate way if they forget user/pass
             UUID uuid = UUID.randomUUID();
             pw.write(username + "," + password + "," + uuid.toString() + "\n");
             pw.close();
-            System.out.printf("Remember your passkey: %s%n", uuid);
             return new User(username, password, uuid.toString());
         }
         return null;
-    }
-
-    public static boolean userExists(String username) throws IOException {
-        return userExists(username, defaultFileName);
     }
 
     public static boolean userExists(String username, String fileName) throws IOException {
@@ -80,10 +77,6 @@ public class User {
         }
         return false;
     }
-
-    public static void printUserInfo() throws IOException {
-        printUserInfo(defaultFileName);
-    }
     
     public static void printUserInfo(String fileName) throws IOException {
         try (BufferedReader in = new BufferedReader(new FileReader(fileName))) {
@@ -97,10 +90,6 @@ public class User {
                 }
             }
         }
-    }
-
-    public static User login(String username, String password) throws IOException {
-        return login(username, password, defaultFileName);
     }
     
     public static User login(String username, String password, String fileName) throws IOException {
@@ -124,11 +113,6 @@ public class User {
             return null;
         }
     }
-
-    //overload method to allow users to log in with unique passkey
-    public static User login(String passkey) throws IOException {
-        return login(passkey, defaultFileName);
-    }
     
     public static User login(String passkey, String fileName) throws IOException {
         // Null inputs
@@ -151,10 +135,6 @@ public class User {
             return null;
         }
     }
-
-    public static int deleteUser(String username, String password, String fileName) throws IOException {
-        return deleteUser(username, password, defaultFileName);
-    }
     
     public static int deleteUser(String username, String password, String fileName) throws IOException {
         int success = 0;
@@ -167,7 +147,7 @@ public class User {
             while (line != null) {
                 String user = line.split(",")[0];
                 String pass = line.split(",")[1];
-                if (!username.equals(user)) {
+                if (username == null || !username.equals(user)) {
                     newUsers += line + "\n";
                 } else if (!password.equals(pass)) {
                     success = 2;

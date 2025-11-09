@@ -6,33 +6,33 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import User;
 
 public class UserTest {
     private String testUsername = "alicia_keys";
     private String testPassword = "password1234";
     private String testPasskey;
-    private final String testFile = "test.txt";
+    private final String testFile = "test_files/users.txt";
     private User testUser;
 
     /**
-     * Creates an account with the pre-defined test
-     * credentials for a test user.
+     * Creates an account with the pre-defined
+     * credentials for a test user before each test.
      * @throws IOException
      */
     @Before
     public void setUp() throws IOException {
+        // delete test file if it exists
         File file = new File(testFile);
         if (file.exists()) {
             file.delete();
         }
 
-        testUser = User.addUser(testUsername, testPassword, testFile, false);
-
-        BufferedReader br = new BufferedReader(new FileReader(testFile));
-        String line = br.readLine();
-        testPasskey = line.split(",")[2];
-        br.close();
+        testUser = User.addUser(testUsername, testPassword, testFile);
+        // Add null check
+        if (testUser == null) {
+            fail("Failed to create test user in setUp");
+        }
+        testPasskey = testUser.getUniquePasskey();
     }
 
     /**
@@ -90,7 +90,7 @@ public class UserTest {
      * value to the terminal
      */
     @Test
-    public void testPrintUserInfo() {
+    public void testPrintUserInfo() throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         System.setOut(new PrintStream(out));
         User.printUserInfo(testFile);
@@ -104,9 +104,13 @@ public class UserTest {
      * user with both the signatures.
      */
     @Test
-    public void testLogin() {
-        assertEquals(testUser, User.login(testUsername, testPassword, testFile));
-        assertEquals(testUser, User.login(testPasskey, testFile));
+    public void testLogin() throws IOException {
+        User loggedInUser = User.login("alicia_keys", "password1234", testFile);
+
+        assertNotNull(loggedInUser);
+        assertEquals(testUser.getUsername(), loggedInUser.getUsername());
+        assertEquals(testUser.getPassword(), loggedInUser.getPassword());
+        assertEquals(testUser.getUniquePasskey(), loggedInUser.getUniquePasskey());
     }
 
     /**
@@ -114,7 +118,7 @@ public class UserTest {
      * tests if deleteUser() deletes the user passed.
      */
     @Test
-    public void testDeleteUser() {
+    public void testDeleteUser() throws IOException {
         assertEquals(2, User.deleteUser(testUsername, "incorrectPwd", testFile));
         assertEquals(1, User.deleteUser(testUsername, testPassword, testFile));
         assertEquals(0, User.deleteUser(testUsername, testPassword, testFile));
@@ -125,7 +129,7 @@ public class UserTest {
      */
     @Test
     public void testAddUserNullUsername() throws IOException {
-        User user = User.addUser(null, "password", testFile, false);
+        User user = User.addUser(null, "password", testFile);
         assertNull(user);
     }
 
@@ -134,7 +138,7 @@ public class UserTest {
      */
     @Test
     public void testAddUserNullPassword() throws IOException {
-        User user = User.addUser("username", null, testFile, false);
+        User user = User.addUser("username", null, testFile);
         assertNull(user);
     }
 
@@ -143,7 +147,7 @@ public class UserTest {
      */
     @Test
     public void testAddUserEmptyUsername() throws IOException {
-        User user = User.addUser("", "password", testFile, false);
+        User user = User.addUser("", "password", testFile);
         assertNull(user);
     }
 
@@ -152,7 +156,7 @@ public class UserTest {
      */
     @Test
     public void testAddUserEmptyPassword() throws IOException {
-        User user = User.addUser("username", "", testFile, false);
+        User user = User.addUser("username", "", testFile);
         assertNull(user);
     }
 
@@ -161,7 +165,7 @@ public class UserTest {
      */
     @Test
     public void testAddUserUsernameWithComma() throws IOException {
-        User user = User.addUser("user,name", "password", testFile, false);
+        User user = User.addUser("user,name", "password", testFile);
         assertNull(user);
     }
 

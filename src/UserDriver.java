@@ -8,6 +8,8 @@ public class UserDriver {
 
     public static void main(String[] args) throws IOException {
 
+        String defaultUserFile = "database/users.txt";
+
         LocalDate date = LocalDate.of(2025, 1, 13);
         LocalTime time = LocalTime.of(23, 25);
         Scanner scanner = new Scanner(System.in);
@@ -35,7 +37,7 @@ public class UserDriver {
                     } else if (input.equals("P")) {
                         System.out.println("Please enter your passkey:");
                         String passkey = scanner.nextLine();
-                        User user = User.login(passkey);
+                        User user = User.login(passkey, defaultUserFile);
                         if (user != null) {
                             System.out.printf("Successful login. Welcome back: %s.\n", user.getUsername());
                             done = true;
@@ -52,15 +54,17 @@ public class UserDriver {
                 System.out.println("Please create your username:");
                 do {
                     username = scanner.nextLine();
-                    if (User.userExists(username)) {
+                    if (User.userExists(username, defaultUserFile)) {
                         System.out.println("Username taken, please try again!");
                     }
-                } while (User.userExists(username));
+                } while (User.userExists(username, defaultUserFile));
                 System.out.println("Please create your password:");
                 String password = scanner.nextLine();
-                User user = User.addUser(username, password);
+                User user = User.addUser(username, password, defaultUserFile);
                 System.out.println("Account was created successfully!");
-                System.out.printf("Please store this unique passkey in a safe place: %s. If you ever forget your username or password you may use this to login!\n", user.getUniquePasskey());
+                System.out.printf("Please store this unique passkey in a safe place: %s." +
+                        "If you ever forget your username or password you may use this to login!\n",
+                        user.getUniquePasskey());
                 done = true;
             } else {
                 System.out.println("Please enter a valid option!");

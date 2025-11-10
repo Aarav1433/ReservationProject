@@ -1,8 +1,9 @@
-import static org.junit.Assert.*;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.LocalDateTime;
 
 public class MovieTheaterTest {
     private MovieTheater theater;
@@ -30,9 +31,9 @@ public class MovieTheaterTest {
      */
     @Test
     public void testInitialState() {
-        assertEquals(0, theater.getSeatsReserved());
-        assertEquals(40, theater.getSeatsLeft());
-        assertEquals(expectedPrice(0), theater.getSeatPrice(), 0.001);
+        Assert.assertEquals(0, theater.getSeatsReserved());
+        Assert.assertEquals(40, theater.getSeatsLeft());
+        Assert.assertEquals(expectedPrice(0), theater.getSeatPrice(), 0.001);
     }
 
     /**
@@ -40,18 +41,18 @@ public class MovieTheaterTest {
      */
     @Test
     public void testReserveSeatCountsAndPrice() {
-        Reservation r = new Reservation("alice", 1, 0.0, LocalDate.now(), LocalTime.of(12, 0));
+        Reservation r = new Reservation("alice", 1, 0.0, LocalDateTime.now());
         theater.reserveSeat(0, 0, r);
-        assertEquals(1, theater.getSeatsReserved());
-        assertEquals(39, theater.getSeatsLeft());
-        assertEquals(expectedPrice(1), theater.getSeatPrice(), 0.001);
+        Assert.assertEquals(1, theater.getSeatsReserved());
+        Assert.assertEquals(39, theater.getSeatsLeft());
+        Assert.assertEquals(expectedPrice(1), theater.getSeatPrice(), 0.001);
 
         // reserve a few more seats
         theater.reserveSeat(1, 1, r);
         theater.reserveSeat(2, 2, r);
-        assertEquals(3, theater.getSeatsReserved());
-        assertEquals(37, theater.getSeatsLeft());
-        assertEquals(expectedPrice(3), theater.getSeatPrice(), 0.001);
+        Assert.assertEquals(3, theater.getSeatsReserved());
+        Assert.assertEquals(37, theater.getSeatsLeft());
+        Assert.assertEquals(expectedPrice(3), theater.getSeatPrice(), 0.001);
     }
 
     /**
@@ -59,7 +60,7 @@ public class MovieTheaterTest {
      */
     @Test(expected = IndexOutOfBoundsException.class)
     public void testReserveSeatOutOfBoundsRow() {
-        Reservation r = new Reservation("bob", 2, 0.0, LocalDate.now(), LocalTime.of(18, 30));
+        Reservation r = new Reservation("bob", 2, 0.0,LocalDateTime.now(),);
         theater.reserveSeat(-1, 0, r);
     }
 
@@ -74,7 +75,7 @@ public class MovieTheaterTest {
 
     /**
      * Tests creating multiple reservations and ensures they don't overwrite each other.
-     * Checks that seat count and price are correct 
+     * Checks that seat count and price are correct
      */
     @Test
     public void testMultipleReservationsDontOverwrite() {
@@ -82,8 +83,8 @@ public class MovieTheaterTest {
         Reservation r2 = new Reservation("user2", 2, 0.0, LocalDate.now(), LocalTime.of(11, 0));
         theater.reserveSeat(0, 0, r1);
         theater.reserveSeat(0, 1, r2);
-        assertEquals(2, theater.getSeatsReserved());
+        Assert.assertEquals(2, theater.getSeatsReserved());
         // price should reflect 2 reserved
-        assertEquals(expectedPrice(2), theater.getSeatPrice(), 0.001);
+        Assert.assertEquals(expectedPrice(2), theater.getSeatPrice(), 0.001);
     }
 }

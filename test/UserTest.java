@@ -1,22 +1,19 @@
-package src;
 
 import static org.junit.Assert.*;
 
 import org.junit.After;
-import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 
 import java.io.*;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 
 public class UserTest {
     private String testUsername = "alicia_keys";
     private String testPassword = "password1234";
     private String testPasskey;
-    private final File testFile = new File("Reservations/test.txt");
+    private final File testFile = new File("test.txt");
     private User testUser;
 
     /**
@@ -62,7 +59,7 @@ public class UserTest {
      */
     @Test
     public void testUser() {
-        Assert.assertNotNull(testUser);
+        assertNotNull(testUser);
         assertEquals(String.format("Current User: %s%nPassword: %s%nPasskey: %s", testUsername, testPassword,
                 testPasskey), testUser.toString());
     }
@@ -74,7 +71,7 @@ public class UserTest {
      */
     @Test
     public void testUserExists() throws IOException {
-        Assert.assertTrue(User.userExists(testUsername, testFile));
+        assertTrue(User.userExists(testUsername, testFile));
     }
 
     /**
@@ -84,7 +81,7 @@ public class UserTest {
     @Test
     public void testFileContent() throws IOException {
         List<String> lines = Files.readAllLines(testFile.toPath());
-        Assert.assertTrue(lines.get(0).contains(String.format("%s,%s", testUsername, testPassword)));
+        assertTrue(lines.get(0).contains(String.format("%s,%s", testUsername, testPassword)));
     }
 
     /**
@@ -95,9 +92,9 @@ public class UserTest {
     public void testPrintUserInfo() throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         System.setOut(new PrintStream(out));
-        User.printUserInfo(testFile);
+        testUser.printUserInfo(testFile);
         String temp = out.toString();
-        Assert.assertTrue(temp.equals(String.format("Username: %s%n", testUsername)));
+        assertTrue(temp.equals(String.format("Username: %s%n", testUsername)));
         System.setOut(System.out);
     }
 

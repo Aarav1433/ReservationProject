@@ -1,5 +1,3 @@
-package src;
-
 import java.io.*;
 import java.util.ArrayList;
 
@@ -14,13 +12,13 @@ import java.util.List;
  * @version 11-09-2025
  *
  */
-public class Reservation {
+public class Reservation implements ReservationInterface {
     private final String username;
     private int partySize;
     private double price;
     private LocalDateTime dateTime;
     private String[] seats;
-    private static File defaultFile = new File("Reservations/reservations.txt");
+    private static File defaultFile = new File("database/reservations.txt");
 
 
     public static final String seatNames =
@@ -37,62 +35,37 @@ public class Reservation {
         this.seats = seats;
     }
 
-    /**
-     * Gets the username of the reservation creator
-     * @return username
-     */
+   @Override
     public String getUserName() {
         return username;
     }
 
-    /**
-     * Ensures the seat selected is valid
-     * @param seatName
-     * @return
-     */
-    public static boolean isValidSeat(String seatName) {
-        List<String> seatNameList = Arrays.asList(seatNames.split(", "));
-        return seatNameList.contains(seatName);
 
-    }
-
-    /**
-     * Gets the DateTime object of the reservation
-     * @return dateTime
-     */
+    @Override
     public LocalDateTime getDateTime() {
         return dateTime;
     }
 
-    /**
-     * Gets the party size of the reservation
-     * @return partySize
-     */
+    @Override
     public int getPartySize() {
         return partySize;
     }
 
-    /**
-     * Gets the price of EACH seat in the reservation.
-     * @return price
-     */
+    @Override
     public double getPrice() {
         return price;
     }
 
-    /**
-     * Gets the array of seats that are reserved
-     * @return seats
-     */
+    @Override
     public String[] getSeats() {
         return seats;
     }
 
     /**
      * Method overload for getSeatsTaken()
-     * @param dateTime
+     * @param dateTime date/time
      * @return ArrayList of seats
-     * @throws FileNotFoundException
+     * @throws FileNotFoundException if file missing
      */
     public static ArrayList<String> getSeatsTaken(LocalDateTime dateTime) throws FileNotFoundException {
         return getSeatsTaken(dateTime, defaultFile);
@@ -102,8 +75,8 @@ public class Reservation {
      * Gets the seats taken for a specific date and time at the theater.
      * Does this by reading the reservations file and finds all the reservations with the
      * same date and time, then returns a list of the seats that are unavailable
-     * @param dateTime
-     * @param file
+     * @param dateTime date/time
+     * @param file file
      * @return ArrayList of seats
      * @throws FileNotFoundException
      */
@@ -135,11 +108,7 @@ public class Reservation {
         writeToFile(defaultFile);
     }
 
-    /**
-     * writes the current reservation object to the file in the format below:
-     * username, party_size, price, date_time, seats
-     * @param f
-     */
+    @Override
     public void writeToFile(File f) {
         try (PrintWriter pw = new PrintWriter(new FileWriter(f, true))){
             String details = "";
@@ -154,7 +123,7 @@ public class Reservation {
     /**
      * Helper method that gets a seat array based on the string format in
      * the reservations text file
-     * @param line
+     * @param line reservation string
      * @return Array of seats
      */
     public static String[] getSeatArray(String line) {
@@ -166,9 +135,9 @@ public class Reservation {
     /**
      * Opens the file and iterates through each line, and declares each of the variables
      * inside the file
-     * @param f
+     * @param f file
      * @return Reservation[]
-     * @throws FileNotFoundException
+     * @throws FileNotFoundException if file doesnt exist
      */
     public static Reservation[] readFromFile(File f) throws FileNotFoundException {
         ArrayList<Reservation> reservations = new ArrayList<>();
@@ -193,9 +162,17 @@ public class Reservation {
     }
 
     /**
-     * Prints the reservation object in a user-friendly format
-     * @return String
+     * Ensures the seat selected is valid
+     * @param seatName
+     * @return
      */
+    public static boolean isValidSeat(String seatName) {
+        List<String> seatNameList = Arrays.asList(seatNames.split(", "));
+        return seatNameList.contains(seatName);
+
+    }
+
+
     public String toString(){
         return String.format("Reservation name: %s, Party size: %d, Price: $%.2f, DateTime: %s, Seats: %s", username, partySize, price, dateTime, Arrays.toString(seats));
     }

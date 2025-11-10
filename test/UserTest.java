@@ -1,4 +1,3 @@
-
 import static org.junit.Assert.*;
 
 import org.junit.After;
@@ -9,12 +8,23 @@ import java.io.*;
 import java.nio.file.Files;
 import java.util.List;
 
+/**
+ * UserTest
+ *
+ * A file that contains test cases for User.java
+ *
+ * @author Archisha Turkane, L01
+ *
+ * @version 11/10/2025
+ */
+
+
 public class UserTest {
-    private String testUsername = "alicia_keys";
-    private String testPassword = "password1234";
-    private String testPasskey;
-    private final File testFile = new File("test.txt");
-    private User testUser;
+    private String testUsername = "alicia_keys";  // username for setting up test User
+    private String testPassword = "password1234";  // password for setting up test User
+    private String testPasskey;  // passkey for setting up test User
+    private final File testFile = new File("test.txt");  // file for storing the data produced by tests
+    private User testUser;    // User variable for setting up test User
 
     /**
      * Creates an account with the pre-defined test

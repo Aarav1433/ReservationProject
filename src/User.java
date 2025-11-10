@@ -6,7 +6,7 @@ public class User implements UserInterface {
     private String password;
     private String uniquePasskey;
 
-    private User(String username, String password, String uniquePasskey) throws IOException {
+    private User(String username, String password, String uniquePasskey) {
         this.username = username;
         this.password = password;
         this.uniquePasskey = uniquePasskey;

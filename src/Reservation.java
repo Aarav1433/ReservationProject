@@ -19,14 +19,17 @@ public class Reservation implements Serializable, ReservationInterface {
         this.time = time;
     }
     
+    @Override
     public String getUserName() {
         return username;
     }
 
+    @Override
     public LocalDate getDate() {
         return date;
     }
 
+    @Override
     public void setDate(LocalDate date) {
         this.date = date;
     }
@@ -41,19 +44,23 @@ public class Reservation implements Serializable, ReservationInterface {
         this.date = LocalDate.of(year, month, day);
     }
 
+    @Override
     public int getPartySize() {
         return partySize;
     }
 
+    @Override
     public void setPartySize(int partySize) {
         // checks if partySize is positive, if not, default to 1
         this.partySize = partySize > 0 ? partySize : 1;
     }
 
+    @Override
     public LocalTime getTime() {
         return time;
     }
 
+    @Override
     public void setTime(LocalTime time) {
         this.time = time;
     }
@@ -67,14 +74,17 @@ public class Reservation implements Serializable, ReservationInterface {
         this.time = LocalTime.of(hour, minute);
     }
 
+    @Override
     public double getPrice() {
         return price;
     }
 
+    @Override
     public void setPrice(double price) {
         this.price = price;
     }
 
+    @Override
     public void writeToFile() {
         writeToFile(fileName);
     }
@@ -112,6 +122,7 @@ public class Reservation implements Serializable, ReservationInterface {
         return reservations.toArray(new Reservation[0]);
     }
 
+    @Override
     public String toString(){
         return String.format("Reservation name: %s, Party size: %d, Price: $%.2f, Date: %s, Time: %s",username,partySize,price,date,time);
     }

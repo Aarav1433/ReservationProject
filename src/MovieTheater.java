@@ -1,6 +1,7 @@
-public class MovieTheater {
+public class MovieTheater implements MovieTheaterInterface {
     private Reservation[][] seats = new  Reservation[4][10];
 
+    @Override
     public void printSeats() {
         System.out.println("--------------------");
         for (int i = 0; i < seats.length; i++) {
@@ -14,11 +15,13 @@ public class MovieTheater {
         }
     }
 
+    @Override
     public double getSeatPrice() {
         System.out.println("Seats taken: " + getSeatsReserved());
-        return 19 + Math.round(Math.pow(10, ((double) getSeatsReserved() / 28)) * 100.0) / 100.0;
+        return Math.round((19 + Math.pow(10, ((double) getSeatsReserved() / 28))) * 100.0) / 100.0;
     }
 
+    @Override
     public int getSeatsReserved() {
         int numSeats = 0;
         for (int i = 0; i < seats.length; i++) {
@@ -31,12 +34,16 @@ public class MovieTheater {
         return numSeats;
     }
 
+    @Override
     public int getSeatsLeft() {
         return 40 - getSeatsReserved();
     }
 
-
+    @Override
     public void reserveSeat(int row, int col, Reservation reservation) {
+        if (row < 0 || row >= seats.length || col < 0 || col >= seats[0].length) {
+            throw new IndexOutOfBoundsException("Invalid seat coordinates");
+        }
         seats[row][col] = reservation;
     }
 }

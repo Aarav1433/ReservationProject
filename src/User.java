@@ -12,14 +12,17 @@ public class User implements UserInterface {
         this.uniquePasskey = uniquePasskey;
     }
 
+    @Override
     public String getUsername() {
         return username;
     }
 
+    @Override
     public String getPassword() {
         return password;
     }
 
+    @Override
     public String getUniquePasskey() {
         return uniquePasskey;
     }
@@ -168,6 +171,7 @@ public class User implements UserInterface {
         return success;
     }
 
+    @Override
     public String toString() {
         return String.format("Current User: %s%nPassword: %s%nPasskey: %s", username, password, uniquePasskey);
     }

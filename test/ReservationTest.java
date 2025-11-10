@@ -1,8 +1,9 @@
-import org.junit.jupiter.api.*;
 import java.io.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.After;
+import org.junit.Before;
+import static org.junit.Assert.*;
 
 public class ReservationTest {
     private Reservation reservation;
@@ -12,7 +13,7 @@ public class ReservationTest {
      * Creates a reservation with the pre-defined
      * values for a test user before each test.
      */
-    @BeforeEach
+    @Before
     public void setUp() {
         // Create a test reservation before each test
         reservation = new Reservation(
@@ -30,7 +31,7 @@ public class ReservationTest {
         }
     }
 
-    @AfterEach
+    @After
     public void tearDown() {
         // delete test file after each test
         File testFile = new File(TEST_FILE);

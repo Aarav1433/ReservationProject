@@ -1,4 +1,5 @@
-import Reservation;
+package src;
+
 
 public interface MovieTheaterInterface {
 

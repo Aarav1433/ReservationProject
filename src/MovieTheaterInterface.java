@@ -1,5 +1,17 @@
 public interface MovieTheaterInterface {
 
+/**
+ * MovieTheaterInterface
+ *
+ * An interface file that defines methods for
+ * the movie theater seat map.
+ * Implemented by MovieTheater.java
+ *
+ * @author Archisha Turkane, L01
+ *
+ * @version 11/10/2025
+ */
+
     /**
      * Displays the seating arrangement to the
      * console - available seats [*] and

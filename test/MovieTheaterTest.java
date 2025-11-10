@@ -5,8 +5,18 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.LocalDateTime;
 
+/**
+ * MovieTheaterTest
+ *
+ * A file that contains test cases for MovieTheater.java
+ *
+ * @author Archisha Turkane, L01
+ *
+ * @version 11/10/2025
+ */
+
 public class MovieTheaterTest {
-    private MovieTheater theater;
+    private MovieTheater theater;  // variable for setting up a new MovieTheater object
 
     /**
      * Sets up a new MovieTheater instance before each test

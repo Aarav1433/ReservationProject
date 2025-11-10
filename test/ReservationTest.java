@@ -3,6 +3,8 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Test;
+
 import static org.junit.Assert.*;
 
 public class ReservationTest {
@@ -142,8 +144,8 @@ public class ReservationTest {
         reservation.writeToFile(TEST_FILE);
 
         File file = new File(TEST_FILE);
-        assertTrue(file.exists(), "File should be created");
-        assertTrue(file.length() > 0, "File should not be empty");
+        assertTrue("File should be created", file.exists());
+        assertTrue("File should not be empty", file.length() > 0);
     }
 
     /**
@@ -174,7 +176,7 @@ public class ReservationTest {
 
     /**
      * tests readFromFile()
-     * @throws FileNotFoundException
+     * @throws FileNotFoundException if file does not exist
      */
     @Test
     public void testReadFromFile() throws FileNotFoundException {
@@ -202,7 +204,7 @@ public class ReservationTest {
     /**
      * tests if reading from an empty file
      * returns empty Reservation[] object
-     * @throws IOException
+     * @throws IOException if I/O error occurs during test
      */
     @Test
     public void testReadFromEmptyFile() throws IOException {

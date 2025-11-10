@@ -13,14 +13,25 @@ import java.util.List;
 
 import java.time.LocalDateTime;
 
+/**
+ * ReservationTest
+ *
+ * A file that contains the test cases for Reservation.java
+ *
+ * @author Archisha Turkane, L01
+ *
+ * @version 11/10/2025
+ */
+
 public class ReservationTest {
-    private final String testUsername = "alicia_keys";
-    private final LocalDateTime testDateTime = LocalDateTime.of(LocalDate.of(2025,12,13), LocalTime.of(12,0));
-    private final int testPartySize = 4;
-    private final double testPrice = 150.00;
-    private final String[] testSeats = {"1A","2A","3A"};
-    private final File TEST_FILE = new File("testReservations.txt");
-    private Reservation testReservation;
+    private final String testUsername = "alicia_keys";  // username for setting up test Reservation
+    // LocalDateTime value for a test date and time for setting up test Reservation
+    private final LocalDateTime testDateTime = LocalDateTime.of(LocalDate.of(2025,12,13), LocalTime.of(12,0));  
+    private final int testPartySize = 4;   // party size for setting up test Reservation
+    private final double testPrice = 150.00;  // test price for setting up test Reservation
+    private final String[] testSeats = {"1A","2A","3A"};  // test seats for setting up test Reservation
+    private final File TEST_FILE = new File("testReservations.txt");  // test file for reading and storing data 
+    private Reservation testReservation;   // variable that stores test Reservation
 
 
     /**

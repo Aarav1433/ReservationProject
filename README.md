@@ -1,7 +1,9 @@
 # ReservationProject
 
+---
+
 ## Part 1: Compile & Run:
----------------------------------------------
+
 ### ReservationTest.java: 
 - Compile by typing javac -cp .:/usr/lib/junit-platform-console-standalone.jar *.java into the terminal and pressing enter
 - Run by typing java -jar /usr/lib/junit-platform-console-standalone.jar --class-path . --scan-class-path into the terminal and pressing enter
@@ -9,67 +11,124 @@
 ### UserTest.java: 
 Compile by typing javac -cp .:/usr/share/java/junit4.jar *.java into the terminal and pressing enter
 Run by typing java -cp .:/usr/share/java/junit4.jar org.junit.runner.JUnitCore UserTest into the terminal and pressing enter
----------------------------------------------
+
+---
 
 ## Part 2: Team Submission Responsibilities
----------------------------------------------
-**Archisha Turkane** - Submitted project repository on Vocareum
----------------------------------------------
+---
+**Carson Chan** - Submitted project repository on Vocareum
+---
 
-## Part 3: Class Descriptions:
----------------------------------------------
-### MovieTheater Class: 
-	Functionality: Represents a 4x10 seat grid, implements the MovieTheaterInterface. Contains methods printSeats(), displaying * for available and X for reserved. getSeatPrice(): generates price dynamically based on demand. getSeatsReserved: returns total number of reserved seats. getSeatsLeft(): returns number of remaining seats. reserveSeat() places a reservation at a specific seat.
-	Testing: Reserved a seat using the reserveSeat() function, confirmed seat shows X after printing, getSeatsReserved increments, getSeatsLeft decrements, and getSeatPrice increases slightly. Tested invalid seat coordinates to confirm IndexOutOfBoundsException is thrown.
-	Relationship to other classes: Uses Reservation class for seat bookings, implements MovieTheaterInterface, acts as the seat manager, whereas reservation is the booking record. Used by ReservationDriver to check availability before writing a reservation.
+## Part 3: Class Descriptions
 
-### Reservation Class:
- Functionality: Represents an individual seat booking, storing customer name, seat coordinates, and price. Includes methods like getName(), getRow(), getColumn(), and getPrice() to access reservation details. Also includes a toString() method for formatted output of reservation information.
- Testing: Created multiple Reservation objects with various seat positions and confirmed data integrity through getters and toString() output. Verified that invalid or duplicate seat inputs are rejected by the MovieTheater class rather than Reservation itself.
- Relationship to other classes: Used by MovieTheater to record and manage booked seats. Acts as the data unit for each reservation stored within the theater system. Accessed by ReservationDriver for displaying confirmation details after booking.
+---
 
-### MovieTheaterInterface:
- Functionality: Defines the required behaviors for any MovieTheater implementation. Declares abstract methods such as printSeats(), reserveSeat(), getSeatPrice(), getSeatsReserved(), and getSeatsLeft() to enforce consistent functionality across different theater models.
- Testing: Verified that MovieTheater properly implements all interface methods and adheres to the defined signatures. Confirmed polymorphism works by referencing MovieTheater objects through the interface type.
- Relationship to other classes: Implemented by MovieTheater to ensure consistent behavior. Allows ReservationDriver to interact with any class following this interface without knowing implementation details.
+### **MovieTheater Class**
+**Functionality:** Represents a 4x10 seat grid and implements `MovieTheaterInterface`. Contains methods:
+- `printSeats()` – displays `*` for available and `X` for reserved.
+- `getSeatPrice()` – dynamically generates prices based on demand.
+- `getSeatsReserved()` – returns total reserved seats.
+- `getSeatsLeft()` – returns remaining seats.
+- `reserveSeat()` – reserves a specific seat.
 
-### ReservationDriver Class:
- Functionality: Acts as the main program driver, handling user input, seat reservation requests, and output display. Interacts with the MovieTheater to print seat layouts, process reservations, and calculate total sales.
- Testing: Simulated multiple user interactions to ensure seat reservations updated the MovieTheater display correctly. Verified exception handling for invalid input and seat coordinates. Checked final output summary for accuracy.
- Relationship to other classes: Uses MovieTheater (through MovieTheaterInterface) to manage seat data and Reservation objects to record bookings. Serves as the controller connecting user actions to backend theater logic.
+**Testing:** Reserved a seat using `reserveSeat()`, confirmed seat shows `X`, `getSeatsReserved()` increments, `getSeatsLeft()` decrements, and `getSeatPrice()` increases slightly. Tested invalid seat coordinates to confirm `IndexOutOfBoundsException`.
 
-### ReservationInterface:
- Functionality: Defines the core structure for all reservation-related classes, ensuring standardized data handling and output formatting. Declares essential methods including getUserName(), getDateTime(), getPartySize(), getPrice(), and getSeats() to retrieve reservation details. Also includes writeToFile(File f) for saving reservation records and toString() for displaying formatted reservation information.
- Testing: Confirmed that the Reservation class fully implements each declared method. Tested method outputs to ensure accurate data return (e.g., correct date, price, and seat list). Verified that writeToFile() correctly formats and writes data in the specified CSV structure: username, party_size, price, date_time, seats.
- Relationship to other classes: Implemented by the Reservation class to standardize booking operations. Used by MovieTheater to manage seat reservations and by ReservationDriver to process and display booking confirmations. Enables consistent structure across potential extensions like group or VIP reservations.
+**Relationship:** Uses `Reservation` for seat bookings, implements `MovieTheaterInterface`, and acts as the seat manager. Used by `ReservationDriver` to check availability before booking.
 
-### User Class:
- Functionality: Manages user accounts including creation, login, and deletion. Implements UserInterface. Handles file-based persistence through reservations.txt, supporting both username/password and passkey authentication. Generates unique passkeys for each new user and provides validation to prevent duplicate or invalid entries. Includes helper methods like userExists(), login(), deleteUser(), and printUserInfo().
- Testing: Added new users with valid and invalid data to confirm validation logic. Verified userExists() correctly detects existing users. Tested both login methods (with credentials and passkey). Confirmed deleteUser() removes entries properly and returns correct status codes. Checked printed user info output.
- Relationship to other classes: Implements UserInterface. Used by UserDriver for account management operations. Interacts indirectly with Reservation and MovieTheater via user authentication before booking.
+---
 
-### UserInterface:
- Functionality: Defines the required structure for user-related classes. Declares methods like getUsername(), getPassword(), getUniquePasskey(), and printUserInfo(File file) to standardize how user data is accessed and displayed. Ensures consistent design between different user-handling implementations.
- Testing: Confirmed User properly implements all interface methods. Verified interface-based polymorphism works by referencing User objects through UserInterface.
- Relationship to other classes: Implemented by User to enforce a consistent contract for user operations. Utilized by UserDriver to perform actions without depending on implementation details.
+### **Reservation Class**
+**Functionality:** Represents a single booking, storing customer name, seat coordinates, and price. Includes:
+- `getName()`, `getRow()`, `getColumn()`, `getPrice()`
+- `toString()` for formatted output.
 
-### UserDriver Class:
- Functionality: Acts as the controller for user interactions within the application. Handles user registration and login via console input, supporting both traditional (username/password) and unique passkey authentication. Guides users through input prompts and leverages methods from the User class for all backend operations such as addUser(), login(), and userExists().
- Testing: Simulated full login and registration flows. Verified that correct credentials allow access, incorrect ones display error messages, and duplicate usernames trigger retry prompts. Tested both login options (username/password and passkey) for accuracy. Confirmed the program terminates correctly upon successful login or registration.
- Relationship to other classes: Directly interacts with the User class (which implements UserInterface). Serves as the front-end driver for all user-related actions and data entry before integrating with reservation and theater components. Does not modify user data directly — all persistence and validation are handled by User.
+**Testing:** Created multiple `Reservation` objects and verified data via getters and `toString()`. Confirmed invalid or duplicate seats are rejected by `MovieTheater`.
 
-### MovieTheaterTest Class:  
-     Functionality: Unit test class designed to verify the behavior of MovieTheater. Uses JUnit to test seat reservation logic, boundary conditions, and dynamic pricing accuracy. Includes setup through @Before to initialize a fresh MovieTheater object before each test. Private helper method expectedPrice() calculates the theoretical ticket price for comparison against the program’s dynamic pricing formula. 
-     Testing: Validated initial state values for seat availability and price. Confirmed that reserving seats updates reserved and remaining counts correctly, and that price increases dynamically with demand. Tested multiple valid reservations to ensure no data overwriting occurs. Used @Test(expected = IndexOutOfBoundsException.class) to verify that invalid seat coordinates throw exceptions. All assertions confirmed accurate and stable functionality.
-   Relationship to other classes: Tests the MovieTheater class using Reservation objects. Depends on Reservation for simulating seat bookings and on JUnit for assertion validation. Does not directly interact with the MovieTheaterInterface, but indirectly validates its implemented behavior through the MovieTheater class.
+**Relationship:** Used by `MovieTheater` to record bookings. Acts as data unit for reservations and accessed by `ReservationDriver` for confirmations.
 
-### ReservationTest Class:
-  Functionality: Unit test class for Reservation. Uses JUnit to verify correct functionality of reservation creation, file operations, getters, and seat management. Employs @Before to set up a consistent Reservation instance and @After to clean up test artifacts. Tests cover both object-level and file-level behavior.
-  Testing: Validated getter methods for accurate retrieval of username, price, date/time, and seat information. Confirmed that multiple reservations can be written to and read from a text file without overwriting. Ensured correct string formatting in toString() and verified that file content matches expected output. Tested getSeatsTaken() for correct seat lookup by date and verified readFromFile() to ensure accurate deserialization of multiple reservations. Exception handling tests ensure robust I/O performance.  
-     Relationship to other classes: Directly tests and depends on Reservation. Indirectly supports MovieTheater by validating that reservation data can be accurately stored and retrieved from persistent storage. Uses standard Java I/O classes (File, BufferedReader, Files) for file manipulation.
+---
 
-### UserTest Class: 
-  Functionality: Unit test class for User. Uses JUnit to validate core user account management features including account creation, authentication, deletion, and file-based persistence. Employs @Before to initialize a consistent user state before each test and @After to remove test artifacts. Verifies that user data is correctly written to and read from the designated file. 
-  Testing: Validated getter methods (getUsername) and string representation (toString). Confirmed that users are successfully added and stored in files via addUser(), and verified that userExists() returns accurate results. Tested printUserInfo() output redirection to ensure formatted console display. Verified login() using both username/password and passkey authentication signatures. Confirmed that deleteUser() correctly handles all return codes (invalid password, successful deletion, user not found). 
-  Relationship to other classes: Directly tests the User class. Supports integration with UserInterface and UserDriver by ensuring that underlying user management operations function correctly for higher-level system interactions. Utilizes Java I/O for persistent storage validation (File, BufferedReader, Files).
----------------------------------------------
+### **MovieTheaterInterface**
+**Functionality:** Defines behavior for any `MovieTheater` implementation. Declares:
+- `printSeats()`, `reserveSeat()`, `getSeatPrice()`, `getSeatsReserved()`, `getSeatsLeft()`.
+
+**Testing:** Verified `MovieTheater` correctly implements all methods. Confirmed polymorphism through interface reference.
+
+**Relationship:** Implemented by `MovieTheater` for consistent behavior. Enables `ReservationDriver` to interact without knowing details.
+
+---
+
+### **ReservationDriver Class**
+**Functionality:** Main driver handling user input, seat reservations, and output. Interacts with `MovieTheater` for seat layout and reservation processing.
+
+**Testing:** Simulated user input to confirm updates in seat layout and exception handling for invalid data. Checked final summary output.
+
+**Relationship:** Uses `MovieTheater` (via `MovieTheaterInterface`) and `Reservation` objects. Connects user actions to backend logic.
+
+---
+
+### **ReservationInterface**
+**Functionality:** Defines structure for reservation-related classes. Declares:
+- `getUserName()`, `getDateTime()`, `getPartySize()`, `getPrice()`, `getSeats()`, `writeToFile(File f)`, `toString()`.
+
+**Testing:** Confirmed `Reservation` implements all methods. Tested method outputs and file writing format:  
+`username, party_size, price, date_time, seats`.
+
+**Relationship:** Implemented by `Reservation`. Used by `MovieTheater` and `ReservationDriver` for consistent booking management.
+
+---
+
+### **User Class**
+**Functionality:** Manages account creation, login, and deletion. Implements `UserInterface`. Supports username/password and passkey authentication with file persistence. Includes:
+- `userExists()`, `login()`, `deleteUser()`, `printUserInfo()`.
+
+**Testing:** Added valid/invalid users to confirm validation. Verified `userExists()` and `deleteUser()` behavior. Tested both login types.
+
+**Relationship:** Implements `UserInterface`. Used by `UserDriver` for account operations. Indirectly linked with reservations through authentication.
+
+---
+
+### **UserInterface**
+**Functionality:** Defines required structure for user-related classes. Declares:
+- `getUsername()`, `getPassword()`, `getUniquePasskey()`, `printUserInfo(File file)`.
+
+**Testing:** Verified `User` implements all methods. Confirmed polymorphism works via interface references.
+
+**Relationship:** Implemented by `User`. Used by `UserDriver` to handle users without depending on implementation.
+
+---
+
+### **UserDriver Class**
+**Functionality:** Controls user registration and login via console input. Uses methods from `User` like `addUser()`, `login()`, and `userExists()`.
+
+**Testing:** Simulated login and registration flows. Verified correct/incorrect credentials, duplicate detection, and both login modes.
+
+**Relationship:** Directly interacts with `User`. Acts as front-end for all user operations before integration with reservation and theater systems.
+
+---
+
+### **MovieTheaterTest Class**
+**Functionality:** JUnit test class verifying `MovieTheater` logic, seat boundaries, and dynamic pricing. Uses `@Before` for setup and helper method `expectedPrice()`.
+
+**Testing:** Checked seat counts, price increase, and invalid coordinates using `@Test(expected = IndexOutOfBoundsException.class)`.
+
+**Relationship:** Tests `MovieTheater` with `Reservation` objects. Depends on JUnit assertions and indirectly validates interface implementation.
+
+---
+
+### **ReservationTest Class**
+**Functionality:** JUnit test for `Reservation`. Verifies creation, file operations, getters, and seat data.
+
+**Testing:** Checked data accuracy, file writing/reading, and `toString()` formatting. Ensured proper cleanup and exception handling.
+
+**Relationship:** Tests `Reservation` and indirectly supports `MovieTheater` by validating reservation storage and retrieval.
+
+---
+
+### **UserTest Class**
+**Functionality:** JUnit test for `User`. Validates creation, login, deletion, and file persistence with `@Before` and `@After`.
+
+**Testing:** Checked getter accuracy, add/delete functionality, file writing, and both login methods. Verified return codes from `deleteUser()`.
+
+**Relationship:** Tests `User`, supports integration with `UserInterface` and `UserDriver`. Uses Java I/O to validate persistent data.
+

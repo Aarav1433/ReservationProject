@@ -2,6 +2,17 @@ import java.io.File;
 import java.io.IOException;
 import java.time.LocalDateTime;
 
+/**
+ * ReservationInterface
+ *
+ * An interface file that defines methods for
+ * reservations. Implemented by Reservation.java
+ *
+ * @author Archisha Turkane, L01
+ *
+ * @version 11/10/2025
+ */
+
 public interface ReservationInterface {
 
     /**

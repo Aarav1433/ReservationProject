@@ -14,20 +14,25 @@ public class UserDriver {
         LocalTime time = LocalTime.of(23, 25);
         Scanner scanner = new Scanner(System.in);
         // Temporary main method to test login system
-        System.out.println("Hello! Returning users type L to login. New users type R to register. (L/R)");
-        String input = scanner.nextLine();
+        System.out.println("Hello! Returning users type L/l to login. New users type R/r to register.\nQuit by typing Q/q");
         boolean done = false;
         while (!done) {
+            String input = scanner.nextLine();
+            input = input.toUpperCase();
+
             if (input.equals("L")) {
                 while (!done) {
-                    System.out.println("Please choose how you would like to sign in. Type P to sign in with passkey. Type U to sign in with username and password. (U/P)");
+                    System.out.println("Please choose how you would like to sign in. Type P/p to sign in with passkey." +
+                            "Type U/u to sign in with username and password.\nQuit by typing Q/q.");
                     input = scanner.nextLine();
+                    input = input.toUpperCase();
+
                     if (input.equals("U")) {
                         System.out.println("Please enter your username:");
                         String username = scanner.nextLine();
                         System.out.println("Please enter your password:");
                         String password = scanner.nextLine();
-                        User user = User.login(username, password);
+                        User user = User.login(username, password, defaultUserFile);
                         if (user != null) {
                             System.out.printf("Successful login. Welcome back: %s.\n", user.getUsername());
                             done = true;
@@ -44,6 +49,8 @@ public class UserDriver {
                         } else {
                             System.out.println("Passkey was incorrect. Please try again.");
                         }
+                    } else if (input.equals("Q")) {
+                        break;
                     } else {
                         System.out.println("Please enter a valid option!");
                     }
@@ -66,11 +73,11 @@ public class UserDriver {
                         "If you ever forget your username or password you may use this to login!\n",
                         user.getUniquePasskey());
                 done = true;
+            } else if (input.equals("Q")) {
+                break;
             } else {
                 System.out.println("Please enter a valid option!");
             }
         }
-
-
     }
 }

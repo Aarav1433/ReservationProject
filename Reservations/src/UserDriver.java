@@ -14,9 +14,9 @@ public class UserDriver {
 
         // Temporary main method to test login system
         System.out.println("Hello! Returning users type L to login. New users type R to register. (L/R)");
-        String input = scanner.nextLine();
         boolean done = false;
         while (!done) {
+            String input = scanner.nextLine();
             if (input.equals("L")) {
                 while (!done) {
                     System.out.println("Please choose how you would like to sign in. Type P to sign in with passkey. Type U to sign in with username and password. (U/P)");

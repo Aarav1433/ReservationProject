@@ -29,7 +29,7 @@ Run by typing java -cp .:/usr/share/java/junit4.jar org.junit.runner.JUnitCore U
 
 **Shane Wolosyzn**  
 - Wrote Part 3 of the README documentation, documenting functionality, test cases, and relationship for all classes.
-- Debugged test classes
+- Debugged ReservationTest.java
 
 
 ### Class Descriptions:

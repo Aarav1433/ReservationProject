@@ -16,7 +16,7 @@ Run by typing java -cp .:/usr/share/java/junit4.jar org.junit.runner.JUnitCore U
 
 ## Part 2: Team Submission Responsibilities
 ---
-**Carson Chan** - Submitted project repository on Vocareum
+- **Carson Chan** - Submitted project repository on Vocareum
 ---
 
 ## Part 3: Class Descriptions

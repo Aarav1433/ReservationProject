@@ -1,6 +1,18 @@
 import java.io.File;
 import java.io.IOException;
 
+/**
+  * UserInterface
+  *
+  * Creates an interface for user accounts.
+  * Implemented by User.java
+  *
+  * @author Archisha Turkane, L01
+  *
+  * @version 11/10/2025
+  *
+  */
+
 public interface UserInterface {
 
     /**

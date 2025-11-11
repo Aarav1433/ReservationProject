@@ -8,8 +8,7 @@ public class MovieTheater implements MovieTheaterInterface {
             for (int j = 0; j < seats[i].length; j++) {
                 if (seats[i][j] == null) {
                     System.out.print("* ");
-                }
-                else System.out.print("X ");
+                } else System.out.print("X ");
             }
             System.out.println();
         }

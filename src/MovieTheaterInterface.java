@@ -1,5 +1,3 @@
-public interface MovieTheaterInterface {
-
 /**
  * MovieTheaterInterface
  *
@@ -11,6 +9,8 @@ public interface MovieTheaterInterface {
  *
  * @version 11/10/2025
  */
+
+public interface MovieTheaterInterface {
 
     /**
      * Displays the seating arrangement to the

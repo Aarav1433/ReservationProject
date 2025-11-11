@@ -107,27 +107,24 @@ Carson Chan - Submitted project repository on Vocareum
 ---
 
 ### **MovieTheaterTest Class**
-**Functionality:** JUnit test class verifying `MovieTheater` logic, seat boundaries, and dynamic pricing. Uses `@Before` for setup and helper method `expectedPrice()`.
+**Description:** test-cases class for MovieTheater.java
 
-**Testing:** Checked seat counts, price increase, and invalid coordinates using `@Test(expected = IndexOutOfBoundsException.class)`.
+**Functionality:** verifies seat count, seats left, getSeatPrice rounding & formula, multiple seat reservations, reserveSeat behavior and bounds checking.
 
-**Relationship:** Tests `MovieTheater` with `Reservation` objects. Depends on JUnit assertions and indirectly validates interface implementation.
+**Relationship:** Tests `MovieTheater` with `Reservation` objects.
 
 ---
 
 ### **ReservationTest Class**
-**Functionality:** JUnit test for `Reservation`. Verifies creation, file operations, getters, and seat data.
+**Description:** test-cases class for Reservation.java
 
-**Testing:** Checked data accuracy, file writing/reading, and `toString()` formatting. Ensured proper cleanup and exception handling.
+**Functionality:** tests Reservation constructor/getters/setters, writeToFile and readFromFile, multiple reservations, empty file, edge cases with party size, setTime(), setDate().
 
-**Relationship:** Tests `Reservation` and indirectly supports `MovieTheater` by validating reservation storage and retrieval.
+**Relationship:** Tests `MovieTheater` with `Reservation` objects.
 
 ---
 
 ### **UserTest Class**
-**Functionality:** JUnit test for `User`. Validates creation, login, deletion, and file persistence with `@Before` and `@After`.
+**Description:** test-cases class for User.java
 
-**Testing:** Checked getter accuracy, add/delete functionality, file writing, and both login methods. Verified return codes from `deleteUser()`.
-
-**Relationship:** Tests `User`, supports integration with `UserInterface` and `UserDriver`. Uses Java I/O to validate persistent data.
-
+**Functionality:** tests addUser creates accounts, userExists detects duplicates, login by username/password, login by passkey (UUID), deleteUser return codes (1 = deleted, 2 = username found/wrong password, 0 = username not found), printUserInfo() prints correct information, addUser() and login() with null and empty username and password, deleteUser with null password

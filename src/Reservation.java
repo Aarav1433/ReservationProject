@@ -174,6 +174,7 @@ public class Reservation implements ReservationInterface {
 
 
     public String toString() {
-        return String.format("Reservation name: %s, Party size: %d, Price: $%.2f, DateTime: %s, Seats: %s", username, partySize, price, dateTime, Arrays.toString(seats));
+        return String.format("Reservation name: %s, Party size: %d, Price: $%.2f, DateTime: %s, Seats: %s", 
+                             username, partySize, price, dateTime, Arrays.toString(seats));
     }
 }

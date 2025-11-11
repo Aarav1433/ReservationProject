@@ -10,7 +10,7 @@ import java.util.List;
  * storing username, party size, price, datetime, and seats reserved.
  *
  * @version 11-09-2025
- *
+ * @author Carson Chan
  */
 public class Reservation implements ReservationInterface {
     private final String username;

@@ -30,7 +30,7 @@ public class ReservationTest {
     private final int testPartySize = 4;   // party size for setting up test Reservation
     private final double testPrice = 150.00;  // test price for setting up test Reservation
     private final String[] testSeats = {"1A","2A","3A"};  // test seats for setting up test Reservation
-    private final File TEST_FILE = new File("testReservations.txt");  // test file for reading and storing data 
+    private static final File TEST_FILE = new File("testReservations.txt");  // test file for reading and storing data 
     private Reservation testReservation;   // variable that stores test Reservation
 
 

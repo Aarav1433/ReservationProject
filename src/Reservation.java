@@ -21,11 +21,11 @@ public class Reservation implements ReservationInterface {
     private static File defaultFile = new File("database/reservations.txt");
 
 
-    public static final String seatNames =
-            "1A, 2A, 3A, 4A, 5A, 6A, 7A, 8A, 9A, 10A, " +
-                    "1B, 2B, 3B, 4B, 5B, 6B, 7B, 8B, 9B, 10B, " +
-                    "1C, 2C, 3C, 4C, 5C, 6C, 7C, 8C, 9C, 10C, " +
-                    "1D, 2D, 3D, 4D, 5D, 6D, 7D, 8D, 9D, 10D";
+    public static final String seatNames = 
+    "1A, 2A, 3A, 4A, 5A, 6A, 7A, 8A, 9A, 10A, " +
+    "1B, 2B, 3B, 4B, 5B, 6B, 7B, 8B, 9B, 10B, " +
+    "1C, 2C, 3C, 4C, 5C, 6C, 7C, 8C, 9C, 10C, " +
+    "1D, 2D, 3D, 4D, 5D, 6D, 7D, 8D, 9D, 10D";
 
     public Reservation(String username, int partySize, double price, LocalDateTime dateTime, String[] seats) {
         this.username = username;
@@ -35,7 +35,7 @@ public class Reservation implements ReservationInterface {
         this.seats = seats;
     }
 
-   @Override
+    @Override
     public String getUserName() {
         return username;
     }
@@ -110,7 +110,7 @@ public class Reservation implements ReservationInterface {
 
     @Override
     public void writeToFile(File f) {
-        try (PrintWriter pw = new PrintWriter(new FileWriter(f, true))){
+        try (PrintWriter pw = new PrintWriter(new FileWriter(f, true))) {
             String details = "";
             details += username + "," + partySize + "," + price + "," + dateTime + "," + Arrays.toString(seats) + "\n";
             pw.write(details);
@@ -173,7 +173,7 @@ public class Reservation implements ReservationInterface {
     }
 
 
-    public String toString(){
+    public String toString() {
         return String.format("Reservation name: %s, Party size: %d, Price: $%.2f, DateTime: %s, Seats: %s", username, partySize, price, dateTime, Arrays.toString(seats));
     }
 }

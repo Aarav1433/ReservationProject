@@ -16,7 +16,26 @@ Run by typing java -cp .:/usr/share/java/junit4.jar org.junit.runner.JUnitCore U
 
 ## Part 2: Team Submission Responsibilities
 
-Carson Chan - Submitted project repository on Vocareum
+**Archisha Turkane**  
+- Completed interfaces and test cases for all classes  
+- Wrote Java documentation for all classes  
+- Debugged `User.java`, `Reservation.java`, `MovieTheater.java`  
+- Completed Part 2 of the README documentation  
+
+**Carson Chan**  
+- Completed `User.java`, `Reservation.java`, `MovieTheater.java`, `UserDriver.java`, and `ReservationDriver.java`  
+- Debugged `ReservationTest.java`  
+- Wrote Java documentation for all completed files  
+
+**Aarav Patel**  
+- Contributed to `User.java`, `Reservation.java`, and `MovieTheater.java`  
+
+**Avaneesh Konda**  
+- Wrote Part 1 of the README documentation  
+
+**Shane Wolosyzn**  
+- Wrote Part 3 of the README documentation, documenting functionality, test cases, and relationship for all classes.
+- Debugged test classes
 
 
 ## Part 3: Class Descriptions

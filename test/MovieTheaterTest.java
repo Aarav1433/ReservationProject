@@ -70,7 +70,7 @@ public class MovieTheaterTest {
      */
     @Test(expected = IndexOutOfBoundsException.class)
     public void testReserveSeatOutOfBoundsRow() {
-        Reservation r = new Reservation("bob", 2, 0.0,LocalDateTime.now());
+        Reservation r = new Reservation("bob", 2, 0.0, LocalDateTime.now());
         theater.reserveSeat(-1, 0, r);
     }
 

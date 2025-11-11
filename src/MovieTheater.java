@@ -1,3 +1,12 @@
+/**
+*
+* This Class represents the movie theater that the reservations are held in.
+* @author 
+*
+*
+*
+*/
+
 public class MovieTheater implements MovieTheaterInterface {
     private Reservation[][] seats = new  Reservation[4][10];
 

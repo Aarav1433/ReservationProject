@@ -15,10 +15,11 @@ import java.time.LocalDate;
 public class ReservationDriver {
 
     public static final String WELCOME_MESSAGE = 
-    "Welcome to the Movie Theater Reservations! Select an Option Below:\n" +
-            "1: Create a new Reservation\n" +
-            "2: Delete a reservation\n" +
-            "3: See reservations\n";
+        "Welcome to the Movie Theater Reservations! Select an Option Below:\n" 
+        +
+        "1: Create a new Reservation\n" +
+        "2: Delete a reservation\n" +
+        "3: See reservations\n";
     public static void main(String[] args) throws IOException {
         Scanner input = new Scanner(System.in);
 

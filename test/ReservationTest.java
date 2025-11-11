@@ -26,7 +26,7 @@ import java.time.LocalDateTime;
 public class ReservationTest {
     private final String testUsername = "alicia_keys";  // username for setting up test Reservation
     // LocalDateTime value for a test date and time for setting up test Reservation
-    private final LocalDateTime testDateTime = LocalDateTime.of(LocalDate.of(2025,12,13), LocalTime.of(12,0));  
+    private final LocalDateTime testDateTime = LocalDateTime.of(LocalDate.of(2025, 12, 13), LocalTime.of(12, 0));  
     private final int testPartySize = 4;   // party size for setting up test Reservation
     private final double testPrice = 150.00;  // test price for setting up test Reservation
     private final String[] testSeats = {"1A","2A","3A"};  // test seats for setting up test Reservation
@@ -66,7 +66,7 @@ public class ReservationTest {
     public void testGetters() {
         assertEquals(testUsername, testReservation.getUserName());
         assertEquals(testPartySize, testReservation.getPartySize());
-        assertEquals(testPrice, testReservation.getPrice(),0);
+        assertEquals(testPrice, testReservation.getPrice(), 0);
         assertEquals(testDateTime, testReservation.getDateTime());
         assertEquals(testSeats, testReservation.getSeats());
     }
@@ -81,11 +81,11 @@ public class ReservationTest {
         }
 
         Reservation r1 = new Reservation("Alice", 2, 75.00,
-                LocalDateTime.of(2025,12,12,11,0),
-                new String[]{"1A","2A","3A"});
+                LocalDateTime.of(2025, 12, 12, 11, 0),
+                new String[]{"1A", "2A", "3A"});
         Reservation r2 = new Reservation("Bob", 3, 100.00,
-                LocalDateTime.of(2025,11,11,8,30),
-                new String[]{"2B","3B","4B"});
+                LocalDateTime.of(2025, 11,11, 8, 30),
+                new String[]{"2B", "3B", "4B"});
 
         r1.writeToFile(TEST_FILE);
         r2.writeToFile(TEST_FILE);
@@ -152,7 +152,7 @@ public class ReservationTest {
         testReservation.writeToFile(TEST_FILE);
 
         Reservation r2 = new Reservation("jaden_smith", 2, 85.00,
-                LocalDateTime.of(2025,12,26,19,00),new String[]{"4C","4D"});
+                LocalDateTime.of(2025, 12, 26, 19, 00),new String[]{"4C", "4D"});
         r2.writeToFile(TEST_FILE);
 
         // Read data back

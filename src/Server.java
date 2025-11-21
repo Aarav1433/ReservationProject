@@ -22,81 +22,17 @@ public class Server implements Runnable {
         try {
             //Read input from Client and write input to client
             reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-            writer = new PrintWriter(socket.getOutputStream());
+            writer = new PrintWriter(socket.getOutputStream(), true);
 
-            //reservation driver
-            if (reader.readLine().equals("1")) {
-                //sends username text
-                writer.write("Username for the reservation:");
-                writer.println();
-                writer.flush();
-
-                //reads username input
-                String username = reader.readLine();
-
-                //sends party size text
-                writer.write("Party size of reservation:");
-                writer.println();
-                writer.flush();
-                //reads party size input
-                String partySizeStr = reader.readLine();
-                int partySize = Integer.parseInt(partySizeStr);
-
-                //sends date of reservation textDate of reservation (Write as yyyy-mm-dd):");
-                writer.write("Date of reservation (Write as yyyy-mm-dd):");
-                writer.println();
-                writer.flush();
-                //reads date input
-                String date = reader.readLine();
-
-                //sends time of reservation textDate of reservation (Write as yyyy-mm-dd):");
-                writer.write("Time of reservation (Write as hh:mm):");
-                writer.println();
-                writer.flush();
-                //reads time input
-                String time = reader.readLine();
-
-                LocalDateTime dateTime = LocalDateTime.of(LocalDate.parse(date), LocalTime.parse(time));
-
-                String[] seats = new String[partySize];
-                int count = 0;
-                ArrayList<String> seatsTaken;
-
-                // Thread-safe file read
-                synchronized (lock) {
-                    seatsTaken = Reservation.getSeatsTaken(dateTime);
-                }
-
-                System.out.println(seatsTaken);
-                while (count < seats.length) {
-                    writer.write("Select seat " + (count + 1) + " (e.g. '4B'): ");
-                    writer.println();
-                    writer.flush();
-
-                    String seat = reader.readLine();
-                    if (!Reservation.isValidSeat(seat)) {
-                        System.out.println("Error, invalid seat name!");
-                    } else if (seatsTaken == null || !seatsTaken.contains(seat)) {
-                        seats[count++] = seat;
-                        seatsTaken.add(seat);
-                    } else System.out.println("Error, seat already taken please pick another seat!");
-
-                }
-                Reservation reservation = new Reservation(username, partySize, 10, dateTime, seats);
-
-                // Thread-safe file write
-                synchronized (lock) {
-                    reservation.writeToFile();
-                }
-
-
+            writer.println("Hello! Returning users type L to login. New users type R to register. (L/R)");
                 //userdriver.java
-                if (reader.readLine().equals("L") || reader.readLine().equals("R")) {
+                String response = reader.readLine();
+                if (response.equals("L") || response.equals("R")) {
                     boolean done = false;
 
                     while (!done) {
-                        if (reader.readLine().equals("L")) {
-                            writer.write("Please choose how you would like to sign in. Type P to sign in with"
+                        if (response.equals("L")) {
+                            writer.println("Please choose how you would like to sign in. Type P to sign in with"
                                     + " passkey.Type U to sign in with username and password. (U/P)");
                             writer.println();
                             writer.flush();
@@ -144,7 +80,7 @@ public class Server implements Runnable {
                                 if (user != null) {
                                     String temp = String.format("Successful login. Welcome back: %s.\n",
                                             user.getUsername());
-                                    writer.write(temp);
+                                    writer.write(temp + " Press enter to continue.");
                                     writer.println();
                                     writer.flush();
                                     done = true;
@@ -158,7 +94,7 @@ public class Server implements Runnable {
                                 writer.println();
                                 writer.flush();
                             }
-                        } else if (reader.readLine().equals("R")) {
+                        } else if (response.equals("R")) {
                             String username3;
                             writer.write("Please create your username:");
                             writer.println();
@@ -189,7 +125,7 @@ public class Server implements Runnable {
                                 User user = User.addUser(username3, password);
                             }
 
-                            writer.write("Account was created successfully!");
+                            writer.write("Account was created successfully! Press enter to continue.");
                             writer.println();
                             writer.flush();
                             done = true;
@@ -199,8 +135,71 @@ public class Server implements Runnable {
                             writer.flush();
                         }
                     }
+
+                    //sends username text
+                    writer.write("Username for the reservation:");
+                    writer.println();
+                    writer.flush();
+
+                    //reads username input
+                    String username = reader.readLine();
+
+                    //sends party size text
+                    writer.write("Party size of reservation:");
+                    writer.println();
+                    writer.flush();
+                    //reads party size input
+                    String partySizeStr = reader.readLine();
+                    int partySize = Integer.parseInt(partySizeStr);
+
+                    //sends date of reservation textDate of reservation (Write as yyyy-mm-dd):");
+                    writer.write("Date of reservation (Write as yyyy-mm-dd):");
+                    writer.println();
+                    writer.flush();
+                    //reads date input
+                    String date = reader.readLine();
+
+                    //sends time of reservation textDate of reservation (Write as yyyy-mm-dd):");
+                    writer.write("Time of reservation (Write as hh:mm):");
+                    writer.println();
+                    writer.flush();
+                    //reads time input
+                    String time = reader.readLine();
+
+                    LocalDateTime dateTime = LocalDateTime.of(LocalDate.parse(date), LocalTime.parse(time));
+
+                    String[] seats = new String[partySize];
+                    int count = 0;
+                    ArrayList<String> seatsTaken;
+
+                    // Thread-safe file read
+                    synchronized (lock) {
+                        seatsTaken = Reservation.getSeatsTaken(dateTime);
+                    }
+
+                    System.out.println(seatsTaken);
+                    while (count < seats.length) {
+                        writer.write("Select seat " + (count + 1) + " (e.g. '4B'): ");
+                        writer.println();
+                        writer.flush();
+
+                        String seat = reader.readLine();
+                        if (!Reservation.isValidSeat(seat)) {
+                            System.out.println("Error, invalid seat name!");
+                        } else if (seatsTaken == null || !seatsTaken.contains(seat)) {
+                            seats[count++] = seat;
+                            seatsTaken.add(seat);
+                        } else System.out.println("Error, seat already taken please pick another seat!");
+
+                    }
+                    Reservation reservation = new Reservation(username, partySize, 10, dateTime, seats);
+
+                    // Thread-safe file write
+                    synchronized (lock) {
+                        reservation.writeToFile();
+                    }
+
                 }
-            }
         } catch (IOException e) {
             e.printStackTrace();
         }

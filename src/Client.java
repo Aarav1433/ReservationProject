@@ -10,11 +10,12 @@ public class Client {
         Socket socket = new Socket("localhost", 4242);
 
         BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-        PrintWriter writer = new PrintWriter(socket.getOutputStream());
+        PrintWriter writer = new PrintWriter(socket.getOutputStream(), true);
 
         Scanner userEntry = new Scanner(System.in);
-        String fromServer;
-        while ((fromServer = reader.readLine()) != null) {
+        String fromServer = "";
+        while (true) {
+            fromServer = reader.readLine();
             System.out.println("SERVER: " + fromServer);
 
             // Check if server sent a "Bye" message to stop the loop

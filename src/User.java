@@ -10,7 +10,7 @@ public class User implements UserInterface {
     private String username;
     private String password;
     private String uniquePasskey;
-    private static File defaultFile = new File("database/reservations.txt");
+    private static File defaultFile = new File("database/users.txt");
 
     private User(String username, String password, String uniquePasskey) throws IOException {
         this.username = username;

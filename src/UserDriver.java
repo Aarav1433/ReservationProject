@@ -19,7 +19,7 @@ public class UserDriver {
             if (input.equals("L")) {
                 while (!done) {
                     System.out.println("Please choose how you would like to sign in. Type P to sign in with passkey."
-                                       + Type U to sign in with username and password. (U/P)");
+                                       + " Type U to sign in with username and password. (U/P)");
                     input = scanner.nextLine();
                     if (input.equals("U")) {
                         System.out.println("Please enter your username:");

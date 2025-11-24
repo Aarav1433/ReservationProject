@@ -3,9 +3,17 @@ import java.io.*;
 import java.util.UUID;
 
 /**
+ *
+ * User
+ *
  * This class represents the User in our application, which consists of various
  * methods, such as creation, deletion, getters, etc.
+ *
+ * @author
+ *
+ * @version 11/24/25
  */
+
 public class User implements UserInterface {
     private String username;
     private String password;

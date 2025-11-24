@@ -20,12 +20,12 @@ public class Server implements Runnable {
 
     public void run() {
         try {
-            //Read input from Client and write input to client
+            // Read input from Client and write input to client
             reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             writer = new PrintWriter(socket.getOutputStream(), true);
 
             writer.println("Hello! Returning users type L to login. New users type R to register. (L/R)");
-                //userdriver.java
+                // userdriver.java
                 String response = reader.readLine();
                 if (response.equals("L") || response.equals("R")) {
                     boolean done = false;
@@ -136,34 +136,34 @@ public class Server implements Runnable {
                         }
                     }
 
-                    //sends username text
+                    // sends username text
                     writer.write("Username for the reservation:");
                     writer.println();
                     writer.flush();
 
-                    //reads username input
+                    // reads username input
                     String username = reader.readLine();
 
-                    //sends party size text
+                    // sends party size text
                     writer.write("Party size of reservation:");
                     writer.println();
                     writer.flush();
-                    //reads party size input
+                    // reads party size input
                     String partySizeStr = reader.readLine();
                     int partySize = Integer.parseInt(partySizeStr);
 
-                    //sends date of reservation textDate of reservation (Write as yyyy-mm-dd):");
+                    // sends date of reservation textDate of reservation (Write as yyyy-mm-dd):");
                     writer.write("Date of reservation (Write as yyyy-mm-dd):");
                     writer.println();
                     writer.flush();
-                    //reads date input
+                    // reads date input
                     String date = reader.readLine();
 
-                    //sends time of reservation textDate of reservation (Write as yyyy-mm-dd):");
+                    // sends time of reservation textDate of reservation (Write as yyyy-mm-dd):");
                     writer.write("Time of reservation (Write as hh:mm):");
                     writer.println();
                     writer.flush();
-                    //reads time input
+                    // reads time input
                     String time = reader.readLine();
 
                     LocalDateTime dateTime = LocalDateTime.of(LocalDate.parse(date), LocalTime.parse(time));

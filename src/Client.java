@@ -14,7 +14,7 @@ import java.util.Scanner;
  * @version 11/24/25
  */
 
-public class Client {
+public class Client implements ClientInterface {
 
     public static void main(String[] args) throws UnknownHostException, IOException, ClassNotFoundException {
         Scanner scan = new Scanner(System.in);

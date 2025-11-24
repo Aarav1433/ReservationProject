@@ -1,9 +1,12 @@
 /**
 *
+* MovieTheater
+*
 * This Class represents the movie theater that the reservations are held in.
+*
 * @author 
 *
-*
+* @version 11/10/25
 *
 */
 

@@ -3,9 +3,17 @@ import java.io.IOException;
 import java.util.Scanner;
 
 /**
+ *
+ * UserDriver
+ *
  * Runner file to demonstrate the control flow of the User half
  * of our application
+ *
+ * @author
+ *
+ * @version 11/24/25
  */
+
 public class UserDriver {
 
     public static void main(String[] args) throws IOException {

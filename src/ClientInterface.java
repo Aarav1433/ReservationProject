@@ -12,12 +12,5 @@ import java.util.*;
  */
 
 public interface ClientInterface {
-
-    void connect(String host, int port) throws Exception;
-
-    void sendMessage(String message);
-
-    String receiveMessage() throws Exception;
-
-    void close() throws Exception;
 }
+

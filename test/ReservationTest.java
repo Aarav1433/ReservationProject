@@ -29,7 +29,7 @@ public class ReservationTest {
     private final LocalDateTime testDateTime = LocalDateTime.of(LocalDate.of(2025, 12, 13), LocalTime.of(12, 0));  
     private final int testPartySize = 4;   // party size for setting up test Reservation
     private final double testPrice = 150.00;  // test price for setting up test Reservation
-    private final String[] testSeats = {"1A","2A","3A"};  // test seats for setting up test Reservation
+    private final String[] testSeats = {"1A", "2A", "3A"};  // test seats for setting up test Reservation
     private static final File TEST_FILE = new File("testReservations.txt");  // test file for reading and storing data 
     private Reservation testReservation;   // variable that stores test Reservation
 
@@ -44,7 +44,7 @@ public class ReservationTest {
             TEST_FILE.delete();
         }
 
-        testReservation = new Reservation(testUsername,testPartySize,testPrice,testDateTime,testSeats);
+        testReservation = new Reservation(testUsername, testPartySize, testPrice, testDateTime, testSeats);
         testReservation.writeToFile(TEST_FILE);
 
     }
@@ -84,7 +84,7 @@ public class ReservationTest {
                 LocalDateTime.of(2025, 12, 12, 11, 0),
                 new String[]{"1A", "2A", "3A"});
         Reservation r2 = new Reservation("Bob", 3, 100.00,
-                LocalDateTime.of(2025, 11,11, 8, 30),
+                LocalDateTime.of(2025, 11, 11, 8, 30),
                 new String[]{"2B", "3B", "4B"});
 
         r1.writeToFile(TEST_FILE);
@@ -123,7 +123,8 @@ public class ReservationTest {
     @Test
     public void testFileContent() throws IOException {
         List<String> lines = Files.readAllLines(TEST_FILE.toPath());
-        assertTrue(lines.get(0).contains(String.format("%s,%d,%.1f,%s,%s", testUsername, testPartySize, testPrice, testDateTime, Arrays.toString(testSeats))));
+        assertTrue(lines.get(0).contains(String.format("%s,%d,%.1f,%s,%s", testUsername, testPartySize, testPrice, 
+                                                       testDateTime, Arrays.toString(testSeats))));
     }
 
 
@@ -152,7 +153,7 @@ public class ReservationTest {
         testReservation.writeToFile(TEST_FILE);
 
         Reservation r2 = new Reservation("jaden_smith", 2, 85.00,
-                LocalDateTime.of(2025, 12, 26, 19, 00),new String[]{"4C", "4D"});
+                LocalDateTime.of(2025, 12, 26, 19, 00), new String[]{"4C", "4D"});
         r2.writeToFile(TEST_FILE);
 
         // Read data back

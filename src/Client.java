@@ -2,6 +2,18 @@ import java.io.*;
 import java.net.*;
 import java.util.Scanner;
 
+/**
+ *
+ * Client
+ *
+ * Represents the client-side of the program.
+ * Manages the connection to the server and sends requests.
+ *
+ * @author
+ *
+ * @version 11/24/25
+ */
+
 public class Client {
 
     public static void main(String[] args) throws UnknownHostException, IOException, ClassNotFoundException {

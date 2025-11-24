@@ -17,7 +17,7 @@ import java.util.ArrayList;
  * @version 11/24/25
  */
 
-public class Server implements Runnable {
+public class Server implements Runnable, ServerInterface {
     // Shared lock for all file operations
     private static Object lock = new Object();
 

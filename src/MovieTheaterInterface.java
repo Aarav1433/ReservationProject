@@ -11,7 +11,6 @@
  */
 
 public interface MovieTheaterInterface {
-
     /**
      * Displays the seating arrangement to the
      * console - available seats [*] and

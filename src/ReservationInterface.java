@@ -14,7 +14,6 @@ import java.time.LocalDateTime;
  */
 
 public interface ReservationInterface {
-
     /**
      * returns username of this user
      * @return username

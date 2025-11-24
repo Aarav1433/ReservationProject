@@ -12,14 +12,6 @@ import java.util.*;
  */
 
 public interface ServerInterface {
-
-    void handleClient() throws Exception;
-
-    void sendMessage(String message);
-
-    String receiveMessage() throws Exception;
-
-    void startServer(int port) throws Exception;
-
-    void close() throws Exception;
+    void run();
 }
+

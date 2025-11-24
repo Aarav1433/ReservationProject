@@ -5,9 +5,21 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 
+/**
+ *
+ * Server
+ *
+ * Represents the server-side of the program.
+ * Performs all processing in the application.
+ *
+ * @author
+ *
+ * @version 11/24/25
+ */
+
 public class Server implements Runnable {
     // Shared lock for all file operations
-    private static final Object lock = new Object();
+    private static Object lock = new Object();
 
     Socket socket;
     BufferedReader reader;
@@ -26,115 +38,115 @@ public class Server implements Runnable {
 
             writer.println("Hello! Returning users type L to login. New users type R to register. (L/R)");
                 // userdriver.java
-                String response = reader.readLine();
-                if (response.equals("L") || response.equals("R")) {
-                    boolean done = false;
+            String response = reader.readLine();
+            if (response.equals("L") || response.equals("R")) {
+                boolean done = false;
 
-                    while (!done) {
-                        if (response.equals("L")) {
-                            writer.println("Please choose how you would like to sign in. Type P to sign in with"
-                                    + " passkey.Type U to sign in with username and password. (U/P)");
+                while (!done) {
+                    if (response.equals("L")) {
+                        writer.println("Please choose how you would like to sign in. Type P to sign in with"
+                                       + " passkey.Type U to sign in with username and password. (U/P)");
+                        writer.println();
+                        writer.flush();
+
+                        String input = reader.readLine();
+                        if (input.equals("U")) {
+                            writer.write("Please enter your username:");
                             writer.println();
                             writer.flush();
-
-                            String input = reader.readLine();
-                            if (input.equals("U")) {
-                                writer.write("Please enter your username:");
-                                writer.println();
-                                writer.flush();
-                                String username2 = reader.readLine();
-                                writer.write("Please enter your password:");
-                                writer.println();
-                                writer.flush();
-                                String password = reader.readLine();
-
-                                User user;
-                                // Thread-safe file read
-                                synchronized (lock) {
-                                    user = User.login(username2, password);
-                                }
-
-                                if (user != null) {
-                                    String temp = String.format("Successful login. Welcome back: %s.\n", user.getUsername());
-                                    writer.write(temp);
-                                    writer.println();
-                                    writer.flush();
-                                    done = true;
-                                } else {
-                                    writer.write("Username or Password was incorrect. Please try again.");
-                                    writer.println();
-                                    writer.flush();
-                                }
-                            } else if (input.equals("P")) {
-                                writer.write("Please enter your passkey:");
-                                writer.println();
-                                writer.flush();
-                                String passkey = reader.readLine();
-
-                                User user;
-                                // Thread-safe file read
-                                synchronized (lock) {
-                                    user = User.login(passkey);
-                                }
-
-                                if (user != null) {
-                                    String temp = String.format("Successful login. Welcome back: %s.\n",
-                                            user.getUsername());
-                                    writer.write(temp + " Press enter to continue.");
-                                    writer.println();
-                                    writer.flush();
-                                    done = true;
-                                } else {
-                                    writer.write("Passkey was incorrect. Please try again.");
-                                    writer.println();
-                                    writer.flush();
-                                }
-                            } else {
-                                writer.write("Please enter a valid option!");
-                                writer.println();
-                                writer.flush();
-                            }
-                        } else if (response.equals("R")) {
-                            String username3;
-                            writer.write("Please create your username:");
-                            writer.println();
-                            writer.flush();
-                            boolean exists;
-                            do {
-                                username3 = reader.readLine();
-
-                                // Thread-safe file read
-                                synchronized (lock) {
-                                    exists = User.userExists(username3);
-                                }
-
-                                if (exists) {
-                                    writer.write("Username taken, please try again!");
-                                    writer.println();
-                                    writer.flush();
-                                }
-                            } while (exists);
-
-                            writer.write("Please create your password:");
+                            String username2 = reader.readLine();
+                            writer.write("Please enter your password:");
                             writer.println();
                             writer.flush();
                             String password = reader.readLine();
 
-                            // Thread-safe file write
+                            User user;
+                            // Thread-safe file read
                             synchronized (lock) {
-                                User user = User.addUser(username3, password);
+                                user = User.login(username2, password);
                             }
 
-                            writer.write("Account was created successfully! Press enter to continue.");
+                            if (user != null) {
+                                String temp = String.format("Successful login. Welcome back: %s.\n", user.getUsername());
+                                writer.write(temp);
+                                writer.println();
+                                writer.flush();
+                                done = true;
+                            } else {
+                                writer.write("Username or Password was incorrect. Please try again.");
+                                writer.println();
+                                writer.flush();
+                            }
+                        } else if (input.equals("P")) {
+                            writer.write("Please enter your passkey:");
                             writer.println();
                             writer.flush();
-                            done = true;
+                            String passkey = reader.readLine();
+
+                            User user;
+                            // Thread-safe file read
+                            synchronized (lock) {
+                                user = User.login(passkey);
+                            }
+
+                            if (user != null) {
+                                String temp = String.format("Successful login. Welcome back: %s.\n",
+                                        user.getUsername());
+                                writer.write(temp + " Press enter to continue.");
+                                writer.println();
+                                writer.flush();
+                                done = true;
+                            } else {
+                                writer.write("Passkey was incorrect. Please try again.");
+                                writer.println();
+                                writer.flush();
+                            }
                         } else {
                             writer.write("Please enter a valid option!");
                             writer.println();
                             writer.flush();
                         }
+                    } else if (response.equals("R")) {
+                        String username3;
+                        writer.write("Please create your username:");
+                        writer.println();
+                        writer.flush();
+                        boolean exists;
+                        do {
+                            username3 = reader.readLine();
+
+                            // Thread-safe file read
+                            synchronized (lock) {
+                                exists = User.userExists(username3);
+                            }
+
+                            if (exists) {
+                                writer.write("Username taken, please try again!");
+                                writer.println();
+                                writer.flush();
+                            }
+                        } while (exists);
+
+                        writer.write("Please create your password:");
+                        writer.println();
+                        writer.flush();
+                        String password = reader.readLine();
+
+                        // Thread-safe file write
+                        synchronized (lock) {
+                            User user = User.addUser(username3, password);
+                        }
+
+                        writer.write("Account was created successfully! Press enter to continue.");
+                        writer.println();
+                        writer.flush();
+                        done = true;
+                    } else {
+                        writer.write("Please enter a valid option!");
+                        writer.println();
+                        writer.flush();
                     }
+                }
 
                     // sends username text
                     writer.write("Username for the reservation:");

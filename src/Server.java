@@ -8,7 +8,7 @@ import java.util.ArrayList;
 public class Server implements Runnable {
     // Shared lock for all file operations
     private static final Object lock = new Object();
-
+    private static ArrayList<Socket> clients = new ArrayList<>();
     Socket socket;
     BufferedReader reader;
     PrintWriter writer;
@@ -34,11 +34,13 @@ public class Server implements Runnable {
                         if (response.equals("L")) {
                             writer.println("Please choose how you would like to sign in. Type P to sign in with"
                                     + " passkey.Type U to sign in with username and password. (U/P)");
-                            writer.println();
                             writer.flush();
 
                             String input = reader.readLine();
-                            if (input.equals("U")) {
+                            if (input == null) {
+                                writer.println("Input is null");
+                                done = true;
+                            } else if (input.equals("U")) {
                                 writer.write("Please enter your username:");
                                 writer.println();
                                 writer.flush();
@@ -208,14 +210,14 @@ public class Server implements Runnable {
     // Main method to run the server
     public static void main(String[] args) {
         try {
-            ServerSocket serverSocket = new ServerSocket(4242);
+            ServerSocket serverSocket = new ServerSocket(8080);
             System.out.println("Server started. Waiting for clients...");
 
             // Keep accepting new clients
             while (true) {
                 Socket clientSocket = serverSocket.accept();
                 System.out.println("Client connected!");
-
+                clients.add(clientSocket);
                 // Make a new Server for this client and start a thread
                 Server server = new Server(clientSocket);
                 Thread thread = new Thread(server);

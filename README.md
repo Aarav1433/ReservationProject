@@ -174,25 +174,16 @@ Started the server, then started a client. Registered a new account and made a r
 ### Test 2: Multiple Clients
 Started the server and then 3 clients at the same time. Each one registered a different username and made reservations for the same time slot with different seats. Everything worked and no data got corrupted.
 
-### Test 3: Duplicate Usernames
-Started 2 clients at the exact same time and had both try to register with username "test". Only one got it and the other one got an error message. Checked the file and there was only one entry.
-
 ### Test 4: Double Booking Seats
 Made a reservation with seat 5C, then started 2 clients and had both try to book seat 5C for the same time. Only one succeeded. No double booking happened.
 
 ### Test 5: Both Login Methods
 Tested logging in with username/password and with the passkey. Both worked. Also tested wrong password and it gave an error.
 
-### Test 6: Bad Input
-Tried entering invalid seat names like "11A" or "5E" and it rejected them. Tried invalid dates and they were handled properly.
-
 ### Test 7: Disconnecting
-Started a client and killed it with Ctrl+C in the middle of making a reservation. The server kept running and other clients could still connect.
+Started a client and killed it with Ctrl+C in the middle of making a reservation. The server kept running.
 
-### Test 8: File Corruption Check
-Did 10+ reservations with multiple clients running at the same time. Checked both database files and they had no corrupted data. All the CSV formatting was correct.
-
-All tests passed. The synchronized blocks work and prevent race conditions.
+All tests passed. 
 
 ---
 

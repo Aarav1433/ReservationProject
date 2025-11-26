@@ -55,23 +55,20 @@ public class User implements UserInterface {
      * @return User
      * @throws IOException
      */
-    public static User addUser(String username, String password, File fileName, boolean append) throws IOException {
+    public static User addUser(String username, String password, File fileName, boolean append) throws IOException, InvalidUserException {
         // Null or empty username
         if (username == null || username.trim().isEmpty()) {
-            System.out.println("Error: Username cannot be null or empty");
-            return null;
+            throw new InvalidUserException("Username is null or empty");
         }
 
         // Null or empty password
         if (password == null || password.trim().isEmpty()) {
-            System.out.println("Error: Password cannot be null or empty");
-            return null;
+            throw new InvalidUserException("Password is null or empty");
         }
 
         // Username contains comma (breaks CSV format)
         if (username.contains(",") || password.contains(",")) {
-            System.out.println("Error: Username and password cannot contain commas");
-            return null;
+            throw new InvalidUserException("Username or password contains commas");
         }
 
         if (!userExists(username)) {
@@ -84,7 +81,9 @@ public class User implements UserInterface {
             System.out.printf("Remember your passkey: %s%n", uuid);
             return new User(username, password, uuid.toString());
         }
-        return null;
+        else {
+            throw new InvalidUserException("Username already exists");
+        }
     }
 
     /**

@@ -1,5 +1,4 @@
 import javax.swing.*;
-import javax.swing.border.Border;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -10,51 +9,48 @@ import java.io.IOException;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.Set;
+import java.util.*;
 
 
 public class ReservationGUI implements Runnable{
     private static JFrame frame;
     private static final String[] times = {"12:00","02:00","04:00","06:00","08:00","10:00"};
     private static User user;
-
     private static String currentPage;
     private static LocalDateTime dateTime;
     private static ArrayList<String> seatsSelected;
+    private static ArrayList<JToggleButton> seatButtons;
     private static HashMap<String,String> map;
+
+    private static JList<Object> reservationList;
     private static JPanel mainPanel;
     private static JPanel welcomePanel;
     private static JPanel loginPanel;
+    private static JPanel loginWithPasskeyPanel;
     private static JPanel registerPanel;
     private static JPanel reservationPanel;
     private static JPanel reservationViewPanel;
-    private static JPanel reservationDeletePanel;
     private static JPanel reservationBookPanel;
     private static JPanel confirmReservationPanel;
 
     private static CardLayout cardLayout;
-
-    private static JLabel welcomeMessage;
-    private static JLabel confirmationTitle;
 
     private static JTextField usernameLoginField;
     private static JTextField passwordLoginField;
     private static JTextField passwordRegisterField;
     private static JTextField usernameRegisterField;
     private static JTextField passkeyField;
-    private static JTextField partySizeField;
-    private static JTextField yearField;
-    private static JComboBox monthField;
-    private static JComboBox dayField;
-    private static JComboBox timeField;
+    private static JComboBox<String> yearField;
+    private static JComboBox<Object> monthField;
+    private static JComboBox<String> dayField;
+    private static JComboBox<String> timeField;
 
     private static JButton backButton;
+    private static JButton logoutButton;
     private static JButton loginButton;
+    private static JButton passkeyLoginInsteadButton;
+    private static JButton loginWithPasskeyButton;
     private static JButton registerButton;
     private static JButton confirmRegisterButton;
     private static JButton confirmLoginButton;
@@ -64,6 +60,8 @@ public class ReservationGUI implements Runnable{
     private static JButton confirmReservationButton;
     private static JButton createReservationButton;
 
+    private static JLabel welcomeMessage;
+    private static JLabel confirmationTitle;
     private static JLabel finalUsername;
     private static JLabel finalPartySize;
     private static JLabel finalDate;
@@ -95,20 +93,24 @@ public class ReservationGUI implements Runnable{
 
         @Override
         public void itemStateChanged(ItemEvent e) {
-            if (!yearField.getText().isEmpty()) {
-                try {
-                    SeatsPanel.updateSeatsTaken(LocalDateTime.parse(yearField.getText() + "-" +
-                            map.get(monthField.getSelectedItem()) + "-" + dayField.getSelectedItem() + "T" +
-                            timeField.getSelectedItem().toString()));
-                } catch (FileNotFoundException ex) {
-                   showError("Reservation file not found");
-                } catch (DateTimeParseException ex) {
-                    showError("Invalid date format");
-                } catch (DateTimeException ex) {
-                    showError("Invalid date");
-                }
+            if (yearField.getSelectedIndex() == -1 || monthField.getSelectedIndex() == -1 ||
+                    dayField.getSelectedIndex() == -1 || timeField.getSelectedIndex() == -1) {
+                return;
+            }
+            try {
+                dateTime = LocalDateTime.parse(yearField.getSelectedItem() + "-" +
+                                map.get(monthField.getSelectedItem()) + "-" + dayField.getSelectedItem() + "T" +
+                                timeField.getSelectedItem().toString());
+                SeatsPanel.updateSeatsTaken(dateTime);
+            } catch (FileNotFoundException ex) {
+               showError("Reservation file not found");
+            } catch (DateTimeParseException ex) {
+                showError("Invalid date format");
+            } catch (DateTimeException ex) {
+                showError("Invalid date");
             }
         }
+
     };
 
     ActionListener actionListener = new ActionListener() {
@@ -128,7 +130,6 @@ public class ReservationGUI implements Runnable{
             if (e.getSource() == confirmLoginButton) {
                 try {
                     user = User.login(usernameLoginField.getText(), passwordLoginField.getText());
-                    System.out.println(user.toString());
                     if (user == null) {
                         JOptionPane.showMessageDialog(frame, "Invalid username or password!", "Error", JOptionPane.ERROR_MESSAGE);
                         usernameLoginField.setText("");
@@ -136,6 +137,8 @@ public class ReservationGUI implements Runnable{
                     }
                     else {
                         JOptionPane.showMessageDialog(frame, "Login Successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
+                        usernameLoginField.setText("");
+                        passwordLoginField.setText("");
                         openReservationPanel();
                     }
                 } catch (IOException ex) {
@@ -145,14 +148,27 @@ public class ReservationGUI implements Runnable{
             if  (e.getSource() == confirmRegisterButton) {
                 try {
                     user = User.addUser(usernameRegisterField.getText(), passwordRegisterField.getText());
+                    JOptionPane.showMessageDialog(frame, "Registration Successful!\n Remember your passkey: "+user.getUniquePasskey(), "Success", JOptionPane.INFORMATION_MESSAGE);
+                    openReservationPanel();
+                } catch (IOException ex) {
+                    showError("IO Exception.");
+                } catch (InvalidUserException ex) {
+                    showError(ex.getMessage());
+                }
+            }
+            if (e.getSource() == loginWithPasskeyButton) {
+                try {
+                    user = User.login(passkeyField.getText());
                     if (user == null) {
-                        showError("Invalid username or password!");
+                        JOptionPane.showMessageDialog(frame, "Invalid passkey!", "Error", JOptionPane.ERROR_MESSAGE);
+                        passkeyField.setText("");
                     }
                     else {
-                        JOptionPane.showMessageDialog(frame, "Registration Successful!\n Remember your passkey: "+user.getUniquePasskey(), "Success", JOptionPane.INFORMATION_MESSAGE);
+                        JOptionPane.showMessageDialog(frame, "Login Successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
+                        passkeyField.setText("");
                         openReservationPanel();
                     }
-                } catch (Exception ex) {
+                } catch (IOException ex) {
                     throw new RuntimeException(ex);
                 }
             }
@@ -169,7 +185,26 @@ public class ReservationGUI implements Runnable{
             if (e.getSource() == backButton) {
                 openLastPage();
             }
+            if (e.getSource() == passkeyLoginInsteadButton) {
+                openPasskeyLoginPanel();
+            }
             if (e.getSource() == deleteReservationButton) {
+                try {
+                    Reservation[] reservations = Reservation.getReservationsForUser(user.getUsername());
+                    Reservation rToDelete = reservations[reservationList.getSelectedIndex()];
+                    int answer = JOptionPane.showOptionDialog(frame,"Are you sure you would like to delete this event?",
+                            "Delete Event",
+                            JOptionPane.YES_NO_OPTION,
+                            JOptionPane.QUESTION_MESSAGE,
+                            null,null,null);
+                    if (answer == JOptionPane.YES_OPTION) {
+                        Reservation.removeFromFile(rToDelete);
+                        JOptionPane.showMessageDialog(frame, "Event deleted!", "Success", JOptionPane.INFORMATION_MESSAGE);
+                        openReservationPanel();
+                    }
+                } catch (FileNotFoundException ex) {
+                    throw new RuntimeException(ex);
+                }
 
             }
 
@@ -180,10 +215,10 @@ public class ReservationGUI implements Runnable{
 
                 } else {
                     try {
-                        LocalDate selectedDate = LocalDate.parse(yearField.getText()+ "-" + map.get(monthField.getSelectedItem()) + "-" + dayField.getSelectedItem());
+                        LocalDate selectedDate = LocalDate.parse(yearField.getSelectedItem()+ "-" + map.get(monthField.getSelectedItem()) + "-" + dayField.getSelectedItem());
 
-                        if (selectedDate.isAfter(LocalDate.now().plusDays(30))) {
-                            showError("Selected date is farther than 30 days");
+                        if (selectedDate.isAfter(LocalDate.now().plusMonths(3))) {
+                            showError("Selected date is farther than 3 months!");
                         } else if (selectedDate.compareTo(LocalDate.now()) < 0) {
                             showError("Cannot book previous dates");
                         } else {
@@ -198,21 +233,32 @@ public class ReservationGUI implements Runnable{
                 String username = user.getUsername();
                 int partySize = seatsSelected.size();
                 double price = 10.00;
-                LocalDateTime dateTime = LocalDateTime.parse(yearField.getText() + "-" + map.get(monthField.getSelectedItem()) + "-" +
-                        dayField.getSelectedItem() + "T" + timeField.getSelectedItem().toString());
                 String[] seats = seatsSelected.toArray(new String[seatsSelected.size()]);
                 Reservation reservation = new Reservation(username, partySize, price, dateTime, seats);
                 reservation.writeToFile();
+                try {
+                    SeatsPanel.updateSeatsTaken(dateTime);
+                } catch (FileNotFoundException ex) {
+                    throw new RuntimeException(ex);
+                }
                 JOptionPane.showMessageDialog(frame, "Reservation Created!", "Success", JOptionPane.INFORMATION_MESSAGE);
-                cardLayout.show(mainPanel,"reservation");
+                openReservationPanel();
+            }
+            if (e.getSource() == logoutButton) {
+                logout();
             }
         }
 
     };
 
+
     void openLoginPanel() {
         currentPage = "login";
         cardLayout.show(mainPanel, "login");
+    }
+    void openPasskeyLoginPanel() {
+        currentPage = "passkeyLogin";
+        cardLayout.show(mainPanel, "passkeyLogin");
     }
     void openRegisterPanel() {
         currentPage = "register";
@@ -229,20 +275,48 @@ public class ReservationGUI implements Runnable{
         map.put("reservationsView", "reservation");
         map.put("reservationBook", "reservation");
         map.put("confirmReservation", "reservationBook");
-        map.put("reservation", "login");
-        map.put("login","welcome");
+        map.put("login", "welcome");
+        map.put("register","welcome");
+        map.put("passkeyLogin", "login");
         if (map.get(currentPage) != null) {
             cardLayout.show(mainPanel, map.get(currentPage));
             currentPage = map.get(currentPage);
         }
     }
 
+    void logout() {
+        if (!(currentPage.equals("login") ||  currentPage.equals("register") || currentPage.equals("welcome"))) {
+            int choice = JOptionPane.showOptionDialog(frame, "Are you sure you want to logout?", "Logout", JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,null,null,null);
+            if (choice == JOptionPane.YES_OPTION) {
+                cardLayout.show(mainPanel, "welcome");
+                currentPage = "welcome";
+            }
+        }
+
+    }
+
     void openReservationsViewPanel() throws FileNotFoundException {
         reservationViewPanel.removeAll();
         Reservation[] reservations = Reservation.getReservationsForUser(user.getUsername());
-        for (Reservation r : reservations) {
-            reservationViewPanel.add(new JLabel(r.toString()));
+        String[] reservationNames = new String[reservations.length];
+        for (int i = 0; i < reservations.length; i++) {
+            reservationNames[i] = reservations[i].getDateTime() + " " + Arrays.toString(reservations[i].getSeats());
         }
+        reservationList = new JList<>(reservationNames);
+        reservationList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        reservationList.addListSelectionListener(e -> {
+            if (reservationList.getSelectedIndex() == -1) {
+                deleteReservationButton.setEnabled(false);
+            } else {
+                deleteReservationButton.setEnabled(true);
+            }
+        });
+        reservationViewPanel.add(reservationList);
+        deleteReservationButton = new JButton("Delete");
+        deleteReservationButton.setEnabled(false);
+        deleteReservationButton.addActionListener(actionListener);
+        reservationViewPanel.add(deleteReservationButton);
+
         currentPage = "reservationsView";
         cardLayout.show(mainPanel, "reservationsView");
 
@@ -250,13 +324,18 @@ public class ReservationGUI implements Runnable{
 
     void openReservationBookPanel() {
         currentPage = "reservationBook";
+        yearField.setSelectedIndex(-1);
+        monthField.setSelectedIndex(-1);
+        dayField.setSelectedIndex(-1);
+        timeField.setSelectedIndex(-1);
+        SeatsPanel.disableButtons();
         cardLayout.show(mainPanel, "reservationBook");
     }
 
     void openConfirmReservationPanel() {
         finalUsername.setText("Username: "+user.getUsername());
         finalPartySize.setText("Party size: "+ seatsSelected.size());
-        finalDate.setText("Date: "+ yearField.getText() + "-" + map.get(monthField.getSelectedItem())+"-"+dayField.getSelectedItem().toString());
+        finalDate.setText("Date: "+ yearField.getSelectedItem() + "-" + map.get(monthField.getSelectedItem())+"-"+dayField.getSelectedItem().toString());
         finalTime.setText("Time: "+ timeField.getSelectedItem().toString());
         finalSeats.setText("Seats: "+seatsSelected);
         currentPage = "confirmReservation";
@@ -267,8 +346,8 @@ public class ReservationGUI implements Runnable{
 
 
     static class SeatsPanel extends JPanel {
-        static ArrayList<JToggleButton> buttons = new  ArrayList<>();
         public SeatsPanel() throws FileNotFoundException {
+            seatButtons = new ArrayList<>();
             this.setLayout(new GridLayout(4, 10));
             this.setPreferredSize(new Dimension(500, 300));
             this.setBorder(BorderFactory.createLineBorder(Color.GRAY));
@@ -287,7 +366,7 @@ public class ReservationGUI implements Runnable{
 
                 JToggleButton button = new JToggleButton(buttonText);
                 button.setEnabled(false);
-                buttons.add(button);
+                seatButtons.add(button);
                 this.add(button);
 
             }
@@ -296,7 +375,7 @@ public class ReservationGUI implements Runnable{
         static void updateSeatsTaken(LocalDateTime dateTime) throws FileNotFoundException {
             ArrayList<String> seatsTaken = Reservation.getSeatsTaken(dateTime);
 
-            for (JToggleButton b : buttons) {
+            for (JToggleButton b : seatButtons) {
                 if (seatsTaken.contains(b.getText())) {
                     b.setEnabled(false);
                 } else  {
@@ -309,10 +388,15 @@ public class ReservationGUI implements Runnable{
         }
         static void getSeatsSelected() {
             seatsSelected = new ArrayList<>();
-            for (JToggleButton b : buttons) {
+            for (JToggleButton b : seatButtons) {
                 if (b.isSelected()) {
                     seatsSelected.add(b.getText());
                 }
+            }
+        }
+        static void disableButtons() {
+            for (JToggleButton b : seatButtons) {
+                b.setEnabled(false);
             }
         }
     }
@@ -350,13 +434,28 @@ public class ReservationGUI implements Runnable{
         loginPanel = new JPanel(new FlowLayout());
         usernameLoginField = new JTextField();
         usernameLoginField.setPreferredSize(new Dimension(100, 30));
-        passwordLoginField = new JTextField();
+        passwordLoginField = new JPasswordField();
         passwordLoginField.setPreferredSize(new Dimension(100, 30));
+        passkeyField = new JTextField();
+        passkeyField.setPreferredSize(new Dimension(100, 30));
         confirmLoginButton = new JButton("Login");
         confirmLoginButton.addActionListener(actionListener);
+        passkeyLoginInsteadButton = new JButton("Login with passkey instead");
+        passkeyLoginInsteadButton.addActionListener(actionListener);
         loginPanel.add(usernameLoginField);
         loginPanel.add(passwordLoginField);
         loginPanel.add(confirmLoginButton);
+        loginPanel.add(passkeyLoginInsteadButton);
+
+
+        loginWithPasskeyPanel = new JPanel();
+        loginWithPasskeyPanel.setLayout(new FlowLayout());
+        loginWithPasskeyButton = new JButton("Login");
+        passkeyField =  new JTextField();
+        passkeyField.setPreferredSize(new Dimension(250, 30));
+        loginWithPasskeyButton.addActionListener(actionListener);
+        loginWithPasskeyPanel.add(passkeyField);
+        loginWithPasskeyPanel.add(loginWithPasskeyButton);
 
         registerPanel = new JPanel(new FlowLayout());
         usernameRegisterField = new JTextField();
@@ -372,17 +471,17 @@ public class ReservationGUI implements Runnable{
 
         reservationPanel = new JPanel(new FlowLayout());
         welcomeMessage = new JLabel("");
-        deleteReservationButton = new JButton("Cancel Reservation");
         bookReservationButton = new JButton("Book Reservation");
         viewReservationsButton = new JButton("View Reservations");
-        deleteReservationButton.addActionListener(actionListener);
+        logoutButton = new JButton("Logout");
         bookReservationButton.addActionListener(actionListener);
         viewReservationsButton.addActionListener(actionListener);
+        logoutButton.addActionListener(actionListener);
 
         reservationPanel.add(welcomeMessage);
         reservationPanel.add(bookReservationButton);
-        reservationPanel.add(deleteReservationButton);
         reservationPanel.add(viewReservationsButton);
+        reservationPanel.add(logoutButton);
 
         reservationViewPanel = new JPanel(new FlowLayout());
 
@@ -399,17 +498,20 @@ public class ReservationGUI implements Runnable{
                 days[i-1] = String.valueOf(i);
             }
         }
-        dayField = new JComboBox(days);
+        dayField = new JComboBox<>(days);
         dayField.setPreferredSize(new Dimension(100, 30));
         Set<String> keys = map.keySet();
         monthField = new JComboBox<>(keys.toArray());
         monthField.setEditable(false);
-
-        yearField = new JTextField();
+        String[] years = new String[3];
+        years[0] = String.valueOf(LocalDate.now().minusYears(1).getYear());
+        years[1] = String.valueOf(LocalDate.now().getYear());
+        years[2] = String.valueOf(LocalDate.now().plusYears(1).getYear());
+        yearField = new JComboBox<>(years);
         yearField.setPreferredSize(new Dimension(100, 30));
         timeField = new JComboBox<>(times);
         timeField.setPreferredSize(new Dimension(100, 30));
-        LocalDateTime.now().getYear();
+        yearField.addItemListener(itemListener);
         monthField.addItemListener(itemListener);
         dayField.addItemListener(itemListener);
         timeField.addItemListener(itemListener);
@@ -451,6 +553,7 @@ public class ReservationGUI implements Runnable{
 
 
         mainPanel.add(welcomePanel, "welcome");
+        mainPanel.add(loginWithPasskeyPanel, "passkeyLogin");
         mainPanel.add(registerPanel, "register");
         mainPanel.add(loginPanel,"login");
         mainPanel.add(reservationPanel, "reservation");

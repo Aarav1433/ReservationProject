@@ -175,7 +175,29 @@ public class Reservation implements ReservationInterface {
         return seatNameList.contains(seatName);
 
     }
+    public static void removeFromFile(Reservation r) throws FileNotFoundException {
+        Reservation[] reservations = readFromFile(defaultFile);
+        ArrayList<Reservation> newReservations = new ArrayList<>();
+        assert reservations != null;
+        for (Reservation reservation : reservations) {
+            if (!(reservation.toString().equals(r.toString()))) {
+                newReservations.add(reservation);
+            } else  {
+                System.out.println("Found reservation "+reservation);
+            }
+        }
+        try (PrintWriter pw = new PrintWriter(new FileWriter(defaultFile, false))) {
+           for (Reservation reservation : newReservations) {
+               String details = "";
+               details += reservation.getUserName() + "," + reservation.getPartySize()+ "," + reservation.getPrice()
+                       + "," + reservation.getDateTime() + ",[" + String.join(",",reservation.getSeats()) + "]\n";
+               pw.write(details);
+           }
 
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
     public static Reservation[] getReservationsForUser(String username) throws FileNotFoundException {
         Reservation[] reservations = readFromFile();
         ArrayList<Reservation> reservationsFromUser = new ArrayList<>();

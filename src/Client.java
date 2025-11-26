@@ -6,7 +6,6 @@ public class Client implements Runnable {
     private static int port;
     private static String host;
     private boolean automated = false;
-
     public Client(String host, int port) {
         this.host = host;
         this.port = port;
@@ -14,8 +13,16 @@ public class Client implements Runnable {
 
     }
 
+    public Client(String host, int port, boolean automated) {
+        this.host = host;
+        this.port = port;
+        this.automated = automated;
+
+    }
+
     public static void main(String[] args) throws UnknownHostException, IOException, ClassNotFoundException {
         new Thread(new Client("localhost",4242)).start();
+
     }
     /**
      * Runs this operation.

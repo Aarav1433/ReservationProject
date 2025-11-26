@@ -9,6 +9,7 @@ public class Server implements Runnable {
     // Shared lock for all file operations
     private static final Object lock = new Object();
     private static ArrayList<Socket> clients = new ArrayList<>();
+    public static ArrayList<String> seatsTaken;
     Socket socket;
     BufferedReader reader;
     PrintWriter writer;
@@ -80,11 +81,6 @@ public class Server implements Runnable {
                                 }
 
                                 if (user != null) {
-                                    String temp = String.format("Successful login. Welcome back: %s.\n",
-                                            user.getUsername());
-                                    writer.write(temp + " Press enter to continue.");
-                                    writer.println();
-                                    writer.flush();
                                     done = true;
                                 } else {
                                     writer.write("Passkey was incorrect. Please try again.");
@@ -127,9 +123,6 @@ public class Server implements Runnable {
                                 User user = User.addUser(username3, password);
                             }
 
-                            writer.write("Account was created successfully! Press enter to continue.");
-                            writer.println();
-                            writer.flush();
                             done = true;
                         } else {
                             writer.write("Please enter a valid option!");
@@ -172,32 +165,28 @@ public class Server implements Runnable {
 
                     String[] seats = new String[partySize];
                     int count = 0;
-                    ArrayList<String> seatsTaken;
-
+                    seatsTaken = Reservation.getSeatsTaken(dateTime);
                     // Thread-safe file read
                     synchronized (lock) {
-                        seatsTaken = Reservation.getSeatsTaken(dateTime);
-                    }
+                        System.out.println(seatsTaken);
+                        while (count < seats.length) {
+                            writer.write("Select seat " + (count + 1) + " (e.g. '4B'): ");
+                            writer.println();
+                            writer.flush();
 
-                    System.out.println(seatsTaken);
-                    while (count < seats.length) {
-                        writer.write("Select seat " + (count + 1) + " (e.g. '4B'): ");
-                        writer.println();
-                        writer.flush();
+                            String seat = reader.readLine();
 
-                        String seat = reader.readLine();
-                        if (!Reservation.isValidSeat(seat)) {
-                            System.out.println("Error, invalid seat name!");
-                        } else if (seatsTaken == null || !seatsTaken.contains(seat)) {
-                            seats[count++] = seat;
-                            seatsTaken.add(seat);
-                        } else System.out.println("Error, seat already taken please pick another seat!");
+                            if (!Reservation.isValidSeat(seat)) {
+                                System.out.println("Error, invalid seat name!");
+                            } else if (seatsTaken == null || !seatsTaken.contains(seat)) {
+                                seats[count++] = seat;
+                                seatsTaken.add(seat);
+                            } else System.out.println("Error, seat already taken please pick another seat!");
 
-                    }
-                    Reservation reservation = new Reservation(username, partySize, 10, dateTime, seats);
+                        }
+                        Reservation reservation = new Reservation(username, partySize, 10, dateTime, seats);
+                        System.out.println("Success! Reservation created. " + reservation);
 
-                    // Thread-safe file write
-                    synchronized (lock) {
                         reservation.writeToFile();
                     }
 
@@ -210,7 +199,7 @@ public class Server implements Runnable {
     // Main method to run the server
     public static void main(String[] args) {
         try {
-            ServerSocket serverSocket = new ServerSocket(8080);
+            ServerSocket serverSocket = new ServerSocket(4242);
             System.out.println("Server started. Waiting for clients...");
 
             // Keep accepting new clients

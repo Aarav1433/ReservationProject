@@ -72,29 +72,6 @@ class ServerClientTest {
         }
     }
 
-    /**
-     * Test to see whether or not a client can join the server
-     *
-     * @author Carson Chan
-     * @throws Exception
-     */
-    @Test
-    void testClientConnection() throws Exception {
-        clientThread = new Thread(() -> {
-            try {
-                new Client(hostname,port).run();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        });
-        clientThreads.add(clientThread);
-        clientThread.start();
-        Thread.sleep(100);
-
-        Assertions.assertEquals(1, clientThreads.size());
-        clientThread.join(100);
-
-    }
 
     /**
      * This test determines whether or not multiple clients can be actively
@@ -107,14 +84,13 @@ class ServerClientTest {
         for (int i = 0; i < 3; i++) {
             clientThread = new Thread(() -> {
                 try {
-                    new Client(hostname,port).run();
+                    new Client(hostname,port,true).run();
                 }  catch (Exception e) {
                     e.printStackTrace();
                 }
             });
             clientThreads.add(clientThread);
             clientThread.start();
-            Thread.sleep(100);
         }
 
         Assertions.assertEquals(3,clientThreads.size());

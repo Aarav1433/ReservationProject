@@ -132,6 +132,10 @@ public class Reservation implements ReservationInterface {
         return array;
     }
 
+
+    public static Reservation[] readFromFile() throws FileNotFoundException {
+        return readFromFile(defaultFile);
+    }
     /**
      * Opens the file and iterates through each line, and declares each of the variables
      * inside the file
@@ -170,6 +174,17 @@ public class Reservation implements ReservationInterface {
         List<String> seatNameList = Arrays.asList(seatNames.split(", "));
         return seatNameList.contains(seatName);
 
+    }
+
+    public static Reservation[] getReservationsForUser(String username) throws FileNotFoundException {
+        Reservation[] reservations = readFromFile();
+        ArrayList<Reservation> reservationsFromUser = new ArrayList<>();
+        for (Reservation r : reservations) {
+            if (r.getUserName().equals(username)) {
+                reservationsFromUser.add(r);
+            }
+        }
+        return reservationsFromUser.toArray(new Reservation[0]);
     }
 
 

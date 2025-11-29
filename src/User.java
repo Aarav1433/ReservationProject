@@ -6,7 +6,7 @@ import java.util.UUID;
  * This class represents the User in our application, which consists of various
  * methods, such as creation, deletion, getters, etc.
  */
-public class User implements UserInterface {
+public class User implements UserInterface, Serializable {
     private String username;
     private String password;
     private String uniquePasskey;
@@ -241,7 +241,7 @@ public class User implements UserInterface {
             String line = br.readLine();
             String newUsers = "";
 
-            while (line != null) {
+            while (line != null || line.isEmpty()) {
                 String user = line.split(",")[0];
                 String pass = line.split(",")[1];
                 if (!username.equals(user)) {

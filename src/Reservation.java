@@ -12,7 +12,7 @@ import java.util.List;
  * @version 11-09-2025
  * @author Carson Chan
  */
-public class Reservation implements ReservationInterface {
+public class Reservation implements ReservationInterface, Serializable {
     private final String username;
     private int partySize;
     private double price;

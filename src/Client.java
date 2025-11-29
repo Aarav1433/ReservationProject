@@ -5,6 +5,10 @@ import java.util.Scanner;
 public class Client implements Runnable {
     private static int port;
     private static String host;
+    private BufferedReader reader;
+    private Socket socket;
+    private PrintWriter writer;
+    private ObjectInputStream ois;
     private boolean automated = false;
     public Client(String host, int port) {
         this.host = host;
@@ -24,6 +28,41 @@ public class Client implements Runnable {
         new Thread(new Client("localhost",4242)).start();
 
     }
+
+    public void connect() throws IOException {
+        socket = new Socket(host,port);
+        reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        writer = new PrintWriter(socket.getOutputStream(), true);
+        ois = new ObjectInputStream(socket.getInputStream());
+
+    }
+    public void sendMessage(String message) {
+       try {
+           writer.println(message);
+       } catch (Exception e) {
+           writer.println();
+       }
+    }
+    public Object readObject() throws IOException {
+        try {
+            Object obj = ois.readObject();
+            System.out.println(obj);
+            return obj;
+        } catch (ClassNotFoundException e) {
+            return null;
+        }
+    }
+
+    public String readLine() throws IOException {
+        return reader.readLine();
+    }
+
+    public void close() throws IOException {
+        reader.close();
+        writer.close();
+        if (socket != null) socket.close();
+    }
+
     /**
      * Runs this operation.
      */
@@ -32,7 +71,7 @@ public class Client implements Runnable {
             try (Socket socket = new Socket(host, port);
                 BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
                 PrintWriter writer = new PrintWriter(socket.getOutputStream(), true)) {
-                if (!automated) {
+
                     Scanner userEntry = new Scanner(System.in);
                     String fromServer = "";
                     while (true) {
@@ -43,43 +82,14 @@ public class Client implements Runnable {
                         if (fromServer.startsWith("Bye")) {
                             break;
                         }
-
                         // 2. Get User Input
                         String fromUser = userEntry.nextLine();
-
                         // 3. Send Response to Server
                         writer.println(fromUser);
                     }
-                    writer.close();
-                }
-                else {
-                    System.out.println(reader.readLine());
-                    writer.println("L");
-                    System.out.println(reader.readLine());
-                    writer.println("U");
-                    System.out.println(reader.readLine());
-                    writer.println("ouwr");
-                    System.out.println(reader.readLine());
-                    writer.println("3o2u3r");
-                    System.out.println(reader.readLine());
-                    writer.println("admin");
-                    System.out.println(reader.readLine());
-                    writer.println(4);
-                    System.out.println(reader.readLine());
-                    writer.println("2023-12-13");
-                    System.out.println(reader.readLine());
-                    writer.println("11:00");
-                    System.out.println(reader.readLine());
-                    writer.println("1A");
-                    System.out.println(reader.readLine());
-                    writer.println("2A");
-                    System.out.println(reader.readLine());
-                    writer.println("3A");
-                    System.out.println(reader.readLine());
-                    writer.println("4A");
-                    System.out.println(reader.readLine());
-                    System.out.println(reader.readLine());
-                }
+
+
+
             } catch (IOException e) {
                 e.printStackTrace();
             }

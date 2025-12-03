@@ -14,7 +14,7 @@ import java.time.format.DateTimeParseException;
 import java.util.*;
 
 
-public class ReservationGUI extends Thread implements Runnable{
+public class ReservationGUI extends Thread {
     private static JFrame frame;
     private static Client client;
     private static final String[] times = {"12:00","02:00","04:00","06:00","08:00","10:00"};
@@ -94,7 +94,7 @@ public class ReservationGUI extends Thread implements Runnable{
 
 
 
-    ItemListener itemListener = new ItemListener() {
+    static ItemListener itemListener = new ItemListener() {
 
         @Override
         public void itemStateChanged(ItemEvent e) {
@@ -116,7 +116,7 @@ public class ReservationGUI extends Thread implements Runnable{
 
     };
 
-    ActionListener actionListener = new ActionListener() {
+    static ActionListener actionListener = new ActionListener() {
         /**
          * Invoked when an action occurs.
          *
@@ -280,25 +280,25 @@ public class ReservationGUI extends Thread implements Runnable{
     };
 
 
-    void openLoginPanel() {
+    static void openLoginPanel() {
         currentPage = "login";
         cardLayout.show(mainPanel, "login");
     }
-    void openPasskeyLoginPanel() {
+    static void openPasskeyLoginPanel() {
         currentPage = "passkeyLogin";
         cardLayout.show(mainPanel, "passkeyLogin");
     }
-    void openRegisterPanel() {
+    static void openRegisterPanel() {
         currentPage = "register";
         cardLayout.show(mainPanel, "register");
     }
 
-    void openReservationPanel() {
+    static void openReservationPanel() {
         currentPage = "reservation";
         cardLayout.show(mainPanel, "reservation");
         welcomeMessage.setText("Welcome, " + user.getUsername() + "!");
     }
-    void openLastPage() {
+    static void openLastPage() {
         HashMap<String, String> map = new HashMap<>();
         map.put("reservationsView", "reservation");
         map.put("reservationBook", "reservation");
@@ -312,7 +312,7 @@ public class ReservationGUI extends Thread implements Runnable{
         }
     }
 
-    void logout() {
+    static void logout() {
         if (!(currentPage.equals("login") ||  currentPage.equals("register") || currentPage.equals("welcome"))) {
             int choice = JOptionPane.showOptionDialog(frame, "Are you sure you want to logout?", "Logout", JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,null,null,null);
             if (choice == JOptionPane.YES_OPTION) {
@@ -323,7 +323,7 @@ public class ReservationGUI extends Thread implements Runnable{
 
     }
 
-    void openReservationsViewPanel() throws IOException {
+    static void openReservationsViewPanel() throws IOException {
         reservationViewPanel.removeAll();
         client.sendMessage(user.getUsername()+",getReservationsForUser");
         Reservation[] reservations = (Reservation[]) client.readObject();
@@ -352,7 +352,7 @@ public class ReservationGUI extends Thread implements Runnable{
 
     }
 
-    void openReservationBookPanel() {
+    static void openReservationBookPanel() {
         currentPage = "reservationBook";
         yearField.setSelectedIndex(-1);
         monthField.setSelectedIndex(-1);
@@ -363,7 +363,7 @@ public class ReservationGUI extends Thread implements Runnable{
         cardLayout.show(mainPanel, "reservationBook");
     }
 
-    void openConfirmReservationPanel() {
+    static void openConfirmReservationPanel() {
         finalUsername.setText("Username: "+user.getUsername());
         finalPartySize.setText("Party size: "+ seatsSelected.size());
         finalDate.setText("Date: "+ yearField.getSelectedItem() + "-" + map.get(monthField.getSelectedItem())+"-"+dayField.getSelectedItem().toString());
@@ -372,9 +372,6 @@ public class ReservationGUI extends Thread implements Runnable{
         currentPage = "confirmReservation";
         cardLayout.show(mainPanel, "confirmReservation");
     }
-
-
-
 
     static class SeatsPanel extends JPanel {
         public SeatsPanel() throws FileNotFoundException {
@@ -441,22 +438,38 @@ public class ReservationGUI extends Thread implements Runnable{
 
 
     public static void main(String[] args) {
-        ReservationGUI r = new ReservationGUI();
-        r.start();
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                GUIDriver();
+            }
+        });
     }
 
     /**
-     * Runs this operation.
+     * run method calls this method to drive the operation.
      */
-    @Override
-    public void run() {
 
-       client = new Client("localhost",4242);
-        try {
-            client.connect();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+    public static void GUIDriver() {
+
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                client = new Client("localhost", 4242);
+                try {
+                    client.connect();
+                } catch (IOException e) {
+                    // update GUI from EDT
+                    SwingUtilities.invokeLater(new Runnable() {
+                        @Override
+                        public void run() {
+                            JOptionPane.showMessageDialog(frame, "Cannot connect to server");
+                        }
+                    });
+                }
+            }
+        }).start();
+
 
         makeMap();
         frame = new JFrame();
@@ -483,7 +496,7 @@ public class ReservationGUI extends Thread implements Runnable{
         usernameLoginField.setPreferredSize(new Dimension(100, 30));
         passwordLoginField = new JPasswordField();
         passwordLoginField.setPreferredSize(new Dimension(100, 30));
-        passkeyField = new JTextField();
+        passkeyField =  new JTextField();
         passkeyField.setPreferredSize(new Dimension(100, 30));
         confirmLoginButton = new JButton("Login");
         confirmLoginButton.addActionListener(actionListener);
@@ -498,7 +511,6 @@ public class ReservationGUI extends Thread implements Runnable{
         loginWithPasskeyPanel = new JPanel();
         loginWithPasskeyPanel.setLayout(new FlowLayout());
         loginWithPasskeyButton = new JButton("Login");
-        passkeyField =  new JTextField();
         passkeyField.setPreferredSize(new Dimension(250, 30));
         loginWithPasskeyButton.addActionListener(actionListener);
         loginWithPasskeyPanel.add(passkeyField);

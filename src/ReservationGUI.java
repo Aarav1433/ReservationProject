@@ -6,7 +6,6 @@ import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -17,7 +16,7 @@ import java.util.*;
 public class ReservationGUI extends Thread {
     private static JFrame frame;
     private static Client client;
-    private static final String[] times = {"12:00","02:00","04:00","06:00","08:00","10:00"};
+    private static final String[] TIMES = {"12:00", "02:00", "04:00", "06:00", "08:00", "10:00"};
     private static User user;
     private static String currentPage;
     private static LocalDateTime dateTime;
@@ -25,8 +24,8 @@ public class ReservationGUI extends Thread {
     private static ArrayList<String> seatsSelected;
     private static ArrayList<String> seatsTaken;
     private static ArrayList<JToggleButton> seatButtons;
-    private static HashMap<String,String> map;
-    private static final Object lock = new Object();
+    private static HashMap<String, String> map;
+    private static final Object LOCK = new Object();
 
     private static JList<Object> reservationList;
     private static JPanel mainPanel;
@@ -75,21 +74,21 @@ public class ReservationGUI extends Thread {
 
     public static void makeMap() {
         map = new LinkedHashMap<>();
-        map.put("January","01");
-        map.put("February","02");
-        map.put("March","03");
-        map.put("April","04");
-        map.put("May","05");
-        map.put("June","06");
-        map.put("July","07");
-        map.put("August","08");
-        map.put("September","09");
-        map.put("October","10");
-        map.put("November","11");
-        map.put("December","12");
+        map.put("January", "01");
+        map.put("February", "02");
+        map.put("March", "03");
+        map.put("April", "04");
+        map.put("May", "05");
+        map.put("June", "06");
+        map.put("July", "07");
+        map.put("August", "08");
+        map.put("September", "09");
+        map.put("October", "10");
+        map.put("November", "11");
+        map.put("December", "12");
     }
     public static void showError(String message) {
-        JOptionPane.showMessageDialog(frame, "Error: "+message, "Error", JOptionPane.ERROR_MESSAGE);
+        JOptionPane.showMessageDialog(frame, "Error: " + message, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
 
@@ -132,14 +131,13 @@ public class ReservationGUI extends Thread {
             }
             if (e.getSource() == confirmLoginButton) {
                 try {
-                    client.sendMessage(usernameLoginField.getText() + "," + passwordLoginField.getText()+",LOGIN");
+                    client.sendMessage(usernameLoginField.getText() + "," + passwordLoginField.getText() + ",LOGIN");
                     user = (User) client.readObject();
                     if (user == null) {
                         JOptionPane.showMessageDialog(frame, "Invalid username or password!", "Error", JOptionPane.ERROR_MESSAGE);
                         usernameLoginField.setText("");
                         passwordLoginField.setText("");
-                    }
-                    else {
+                    } else {
                         JOptionPane.showMessageDialog(frame, "Login Successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
                         usernameLoginField.setText("");
                         passwordLoginField.setText("");
@@ -150,7 +148,7 @@ public class ReservationGUI extends Thread {
                 }
             }
             if  (e.getSource() == confirmRegisterButton) {
-                synchronized (lock) {
+                synchronized (LOCK) {
                     try {
                         client.sendMessage(usernameRegisterField.getText() + ","
                                 + passwordRegisterField.getText() + ",MAKEUSER");
@@ -246,7 +244,7 @@ public class ReservationGUI extends Thread {
                 String username = user.getUsername();
                 int partySize = seatsSelected.size();
                 double price = 10.00;
-                synchronized (lock) {
+                synchronized (LOCK) {
                     client.sendMessage(dateTime+",getSeatsTaken");
                     try {
                         seatsTaken = (ArrayList<String>) client.readObject();
@@ -568,7 +566,7 @@ public class ReservationGUI extends Thread {
         years[2] = String.valueOf(LocalDate.now().plusYears(1).getYear());
         yearField = new JComboBox<>(years);
         yearField.setPreferredSize(new Dimension(100, 30));
-        timeField = new JComboBox<>(times);
+        timeField = new JComboBox<>(TIMES);
         timeField.setPreferredSize(new Dimension(100, 30));
         yearField.addItemListener(itemListener);
         monthField.addItemListener(itemListener);

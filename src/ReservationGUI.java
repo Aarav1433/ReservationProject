@@ -204,7 +204,7 @@ public class ReservationGUI extends Thread {
                             "Delete Event",
                             JOptionPane.YES_NO_OPTION,
                             JOptionPane.QUESTION_MESSAGE,
-                            null,null,null);
+                            null, null, null);
                     if (answer == JOptionPane.YES_OPTION) {
                         Reservation.removeFromFile(rToDelete);
                         JOptionPane.showMessageDialog(frame, "Event deleted!", "Success", JOptionPane.INFORMATION_MESSAGE);
@@ -301,7 +301,7 @@ public class ReservationGUI extends Thread {
         map.put("reservationBook", "reservation");
         map.put("confirmReservation", "reservationBook");
         map.put("login", "welcome");
-        map.put("register","welcome");
+        map.put("register", "welcome");
         map.put("passkeyLogin", "login");
         if (newMap.get(currentPage) != null) {
             cardLayout.show(mainPanel, newMap.get(currentPage));
@@ -311,7 +311,7 @@ public class ReservationGUI extends Thread {
 
     static void logout() {
         if (!(currentPage.equals("login") ||  currentPage.equals("register") || currentPage.equals("welcome"))) {
-            int choice = JOptionPane.showOptionDialog(frame, "Are you sure you want to logout?", "Logout", JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,null,null,null);
+            int choice = JOptionPane.showOptionDialog(frame, "Are you sure you want to logout?", "Logout", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, null, null);
             if (choice == JOptionPane.YES_OPTION) {
                 cardLayout.show(mainPanel, "welcome");
                 currentPage = "welcome";
@@ -322,7 +322,7 @@ public class ReservationGUI extends Thread {
 
     static void openReservationsViewPanel() throws IOException {
         reservationViewPanel.removeAll();
-        client.sendMessage(user.getUsername()+",getReservationsForUser");
+        client.sendMessage(user.getUsername() + ",getReservationsForUser");
         Reservation[] reservations = (Reservation[]) client.readObject();
 
         String[] reservationNames = new String[reservations.length];
@@ -361,11 +361,11 @@ public class ReservationGUI extends Thread {
     }
 
     static void openConfirmReservationPanel() {
-        finalUsername.setText("Username: "+user.getUsername());
-        finalPartySize.setText("Party size: "+ seatsSelected.size());
-        finalDate.setText("Date: "+ yearField.getSelectedItem() + "-" + map.get(monthField.getSelectedItem())+"-"+dayField.getSelectedItem().toString());
-        finalTime.setText("Time: "+ timeField.getSelectedItem().toString());
-        finalSeats.setText("Seats: "+seatsSelected);
+        finalUsername.setText("Username: " + user.getUsername());
+        finalPartySize.setText("Party size: " + seatsSelected.size());
+        finalDate.setText("Date: " + yearField.getSelectedItem() + "-" + map.get(monthField.getSelectedItem()) + "-" + dayField.getSelectedItem().toString());
+        finalTime.setText("Time: " + timeField.getSelectedItem().toString());
+        finalSeats.setText("Seats: " + seatsSelected);
         currentPage = "confirmReservation";
         cardLayout.show(mainPanel, "confirmReservation");
     }
@@ -380,13 +380,13 @@ public class ReservationGUI extends Thread {
             for (int i = 1; i < 41; i++) {
                 String buttonText = "";
                 if (i < 11) {
-                    buttonText = i+"A";
+                    buttonText = i + "A";
                 } else if (i < 21) {
-                    buttonText = (i-10)+"B";
+                    buttonText = (i - 10) + "B";
                 } else if (i < 31) {
-                    buttonText = (i-20)+"C";
+                    buttonText = (i - 20) + "C";
                 } else {
-                    buttonText = (i-30)+"D";
+                    buttonText = (i - 30) + "D";
                 }
 
                 JToggleButton button = new JToggleButton(buttonText);
@@ -398,7 +398,7 @@ public class ReservationGUI extends Thread {
 
         }
         static void updateSeatsTaken(LocalDateTime dateTime) {
-            client.sendMessage(dateTime+",getSeatsTaken");
+            client.sendMessage(dateTime + ",getSeatsTaken");
             try {
                 seatsTaken = (ArrayList<String>) client.readObject();
             } catch (IOException e) {
@@ -438,7 +438,7 @@ public class ReservationGUI extends Thread {
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {
-                GUIDriver();
+                guiDriver();
             }
         });
     }
@@ -447,7 +447,7 @@ public class ReservationGUI extends Thread {
      * run method calls this method to drive the operation.
      */
 
-    public static void GUIDriver() {
+    public static void guiDriver() {
 
         new Thread(new Runnable() {
             @Override
@@ -549,9 +549,9 @@ public class ReservationGUI extends Thread {
         String[] days = new String[31];
         for (int i = 1; i < 32; i++) {
             if (i < 10) {
-                days[i-1] = "0" + i;
+                days[i - 1] = "0" + i;
             } else {
-                days[i-1] = String.valueOf(i);
+                days[i - 1] = String.valueOf(i);
             }
         }
         dayField = new JComboBox<>(days);
@@ -614,17 +614,17 @@ public class ReservationGUI extends Thread {
         mainPanel.add(welcomePanel, "welcome");
         mainPanel.add(loginWithPasskeyPanel, "passkeyLogin");
         mainPanel.add(registerPanel, "register");
-        mainPanel.add(loginPanel,"login");
+        mainPanel.add(loginPanel, "login");
         mainPanel.add(reservationPanel, "reservation");
         mainPanel.add(reservationViewPanel, "reservationsView");
         mainPanel.add(reservationBookPanel, "reservationBook");
-        mainPanel.add(confirmReservationPanel,"confirmReservation");
+        mainPanel.add(confirmReservationPanel, "confirmReservation");
         backButton = new JButton("Back");
         JPanel buttonPanel = new JPanel(new FlowLayout());
         buttonPanel.add(backButton);
         backButton.addActionListener(actionListener);
-        frame.add(mainPanel,BorderLayout.CENTER);
-        frame.add(buttonPanel,BorderLayout.SOUTH);
+        frame.add(mainPanel, BorderLayout.CENTER);
+        frame.add(buttonPanel, BorderLayout.SOUTH);
         frame.setVisible(true);
     }
 }

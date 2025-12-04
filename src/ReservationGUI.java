@@ -164,13 +164,12 @@ public class ReservationGUI extends Thread {
             }
             if (e.getSource() == loginWithPasskeyButton) {
                 try {
-                    client.sendMessage(passkeyField.getText()+",PASSKEY");
+                    client.sendMessage(passkeyField.getText() + ",PASSKEY");
                     user = (User) client.readObject();
                     if (user == null) {
                         JOptionPane.showMessageDialog(frame, "Invalid passkey!", "Error", JOptionPane.ERROR_MESSAGE);
                         passkeyField.setText("");
-                    }
-                    else {
+                    } else {
                         JOptionPane.showMessageDialog(frame, "Login Successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
                         passkeyField.setText("");
                         openReservationPanel();
@@ -197,11 +196,11 @@ public class ReservationGUI extends Thread {
             }
             if (e.getSource() == deleteReservationButton) {
                 try {
-                    client.sendMessage(user.getUsername()+",getReservationsForUser");
+                    client.sendMessage(user.getUsername() + ",getReservationsForUser");
                     Reservation[] reservations = (Reservation[]) client.readObject();
                     Reservation rToDelete = reservations[reservationList.getSelectedIndex()];
 
-                    int answer = JOptionPane.showOptionDialog(frame,"Are you sure you would like to delete this event?",
+                    int answer = JOptionPane.showOptionDialog(frame, "Are you sure you would like to delete this event?",
                             "Delete Event",
                             JOptionPane.YES_NO_OPTION,
                             JOptionPane.QUESTION_MESSAGE,
@@ -226,7 +225,7 @@ public class ReservationGUI extends Thread {
 
                 } else {
                     try {
-                        LocalDate selectedDate = LocalDate.parse(yearField.getSelectedItem()+ "-" + map.get(monthField.getSelectedItem()) + "-" + dayField.getSelectedItem());
+                        LocalDate selectedDate = LocalDate.parse(yearField.getSelectedItem() + "-" + map.get(monthField.getSelectedItem()) + "-" + dayField.getSelectedItem());
 
                         if (selectedDate.isAfter(LocalDate.now().plusMonths(3))) {
                             showError("Selected date is farther than 3 months!");
@@ -243,9 +242,9 @@ public class ReservationGUI extends Thread {
             if  (e.getSource() == createReservationButton) {
                 String username = user.getUsername();
                 int partySize = seatsSelected.size();
-                double price = 10.00;
+                double newPrice = 10.00;
                 synchronized (LOCK) {
-                    client.sendMessage(dateTime+",getSeatsTaken");
+                    client.sendMessage(dateTime + ",getSeatsTaken");
                     try {
                         seatsTaken = (ArrayList<String>) client.readObject();
                     } catch (IOException ex) {
@@ -263,7 +262,7 @@ public class ReservationGUI extends Thread {
                         }
 
                     }
-                    client.sendMessage(username + "," + partySize + "," + price + "," + dateTime + ",[" + String.join(",", seats) + "],WriteReservationToFile");
+                    client.sendMessage(username + "," + partySize + "," + newPrice + "," + dateTime + ",[" + String.join(",", seats) + "],WriteReservationToFile");
 
                     SeatsPanel.updateSeatsTaken(dateTime);
                     JOptionPane.showMessageDialog(frame, "Reservation Created!", "Success", JOptionPane.INFORMATION_MESSAGE);
@@ -297,16 +296,16 @@ public class ReservationGUI extends Thread {
         welcomeMessage.setText("Welcome, " + user.getUsername() + "!");
     }
     static void openLastPage() {
-        HashMap<String, String> map = new HashMap<>();
+        HashMap<String, String> newMap = new HashMap<>();
         map.put("reservationsView", "reservation");
         map.put("reservationBook", "reservation");
         map.put("confirmReservation", "reservationBook");
         map.put("login", "welcome");
         map.put("register","welcome");
         map.put("passkeyLogin", "login");
-        if (map.get(currentPage) != null) {
-            cardLayout.show(mainPanel, map.get(currentPage));
-            currentPage = map.get(currentPage);
+        if (newMap.get(currentPage) != null) {
+            cardLayout.show(mainPanel, newMap.get(currentPage));
+            currentPage = newMap.get(currentPage);
         }
     }
 

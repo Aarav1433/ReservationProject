@@ -6,18 +6,16 @@ import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 
-
 public class ReservationGUI extends Thread {
     private static JFrame frame;
     private static Client client;
-    private static final String[] times = {"12:00","02:00","04:00","06:00","08:00","10:00"};
+    private static final String[] times = {"12:00 p.m.","02:00 p.m.","04:00 p.m.","06:00 p.m.","08:00 p.m.","10:00 p.m."};
     private static User user;
     private static String currentPage;
     private static LocalDateTime dateTime;
@@ -105,7 +103,7 @@ public class ReservationGUI extends Thread {
             try {
                 dateTime = LocalDateTime.parse(yearField.getSelectedItem() + "-" +
                                 map.get(monthField.getSelectedItem()) + "-" + dayField.getSelectedItem() + "T" +
-                                timeField.getSelectedItem().toString());
+                                timeField.getSelectedItem().toString().substring(0, 5));
                 SeatsPanel.updateSeatsTaken(dateTime);
             } catch (DateTimeParseException ex) {
                 showError("Invalid date format");
@@ -408,7 +406,7 @@ public class ReservationGUI extends Thread {
                 System.out.println(e.getMessage());
                 seatsTaken = new ArrayList<>();
             }
-            price = Math.round((19 + Math.pow(10, ((double) (seatsTaken.size()) / 28))));
+            price = Math.round((19 + Math.pow(10, ((double) seatsTaken.size() / 28))) * 100.0 / 100.0);
             priceLabel.setText("Price per seat: " + price);
             for (JToggleButton b : seatButtons) {
                 if (seatsTaken.contains(b.getText())) {

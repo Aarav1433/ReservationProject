@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 
-public class ReservationGUI extends Thread implements Runnable{
+public class ReservationGUI extends Thread implements Runnable, ReservationGUIInterface{
     private static JFrame frame;
     private static Client client;
     private static final String[] times = {"12:00","02:00","04:00","06:00","08:00","10:00"};
@@ -90,10 +90,10 @@ public class ReservationGUI extends Thread implements Runnable{
         map.put("November","11");
         map.put("December","12");
     }
+
     public static void showError(String message) {
         JOptionPane.showMessageDialog(frame, "Error: "+ message, "Error", JOptionPane.ERROR_MESSAGE);
     }
-
 
 
     ItemListener itemListener = new ItemListener() {
@@ -280,26 +280,25 @@ public class ReservationGUI extends Thread implements Runnable{
 
     };
 
-
-    void openLoginPanel() {
+    public void openLoginPanel() {
         currentPage = "login";
         cardLayout.show(mainPanel, "login");
     }
-    void openPasskeyLoginPanel() {
+    public void openPasskeyLoginPanel() {
         currentPage = "passkeyLogin";
         cardLayout.show(mainPanel, "passkeyLogin");
     }
-    void openRegisterPanel() {
+    public void openRegisterPanel() {
         currentPage = "register";
         cardLayout.show(mainPanel, "register");
     }
 
-    void openReservationPanel() {
+    public void openReservationPanel() {
         currentPage = "reservation";
         cardLayout.show(mainPanel, "reservation");
         welcomeMessage.setText("Welcome, " + user.getUsername() + "!");
     }
-    void openLastPage() {
+    public void openLastPage() {
         HashMap<String, String> map = new HashMap<>();
         map.put("reservationsView", "reservation");
         map.put("reservationBook", "reservation");
@@ -313,7 +312,7 @@ public class ReservationGUI extends Thread implements Runnable{
         }
     }
 
-    void logout() {
+    public void logout() {
         if (!(currentPage.equals("login") ||  currentPage.equals("register") || currentPage.equals("welcome"))) {
             int choice = JOptionPane.showOptionDialog(frame, "Are you sure you want to logout?", "Logout", JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,null,null,null);
             if (choice == JOptionPane.YES_OPTION) {
@@ -324,7 +323,7 @@ public class ReservationGUI extends Thread implements Runnable{
 
     }
 
-    void openReservationsViewPanel() throws IOException {
+    public void openReservationsViewPanel() throws IOException {
         reservationViewPanel.removeAll();
         client.sendMessage(user.getUsername()+",getReservationsForUser");
         Reservation[] reservations = (Reservation[]) client.readObject();
@@ -363,7 +362,7 @@ public class ReservationGUI extends Thread implements Runnable{
 
     }
 
-    void openReservationBookPanel() {
+    public void openReservationBookPanel() {
         currentPage = "reservationBook";
         yearField.setSelectedIndex(-1);
         monthField.setSelectedIndex(-1);
@@ -375,7 +374,7 @@ public class ReservationGUI extends Thread implements Runnable{
         cardLayout.show(mainPanel, "reservationBook");
     }
 
-    void openConfirmReservationPanel() {
+    public void openConfirmReservationPanel() {
         finalUsername.setText("Username: "+user.getUsername());
         finalPartySize.setText("Party size: "+ seatsSelected.size());
         finalDate.setText("Date: "+ yearField.getSelectedItem() + "-" + map.get(monthField.getSelectedItem())+"-"+dayField.getSelectedItem().toString());

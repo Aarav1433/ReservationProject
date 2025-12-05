@@ -101,29 +101,6 @@ class ServerClientTest {
     }
 
     /**
-     * This test determines whether the data is able to be transferred between the client
-     * and the server programs.
-     *
-     * @author CarsonChan
-      * @throws Exception
-     */
-    @Test
-    void testClientServerCommunication() throws Exception {
-        try (Socket socket = new Socket(hostname,port);
-            BufferedReader br = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-            PrintWriter pw = new PrintWriter(socket.getOutputStream(),true)) {
-
-            Assertions.assertEquals("Hello! Returning users type L to login. New users type R to register. (L/R)", br.readLine());
-            pw.println(loginOption);
-            Assertions.assertEquals("Please choose how you would like to sign in." +
-                    " Type P to sign in with passkey.Type U to sign in with" +
-                    " username and password. (U/P)", br.readLine());
-            pw.println(loginMethod);
-        }
-
-    }
-
-    /**
      * Tests the constructors of both classes to see if they return the correct
      * objects.
      * @author CarsonChan

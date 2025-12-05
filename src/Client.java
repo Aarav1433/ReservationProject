@@ -25,7 +25,7 @@ public class Client implements Runnable {
     }
 
     public static void main(String[] args) throws UnknownHostException, IOException, ClassNotFoundException {
-        new Thread(new Client("localhost",4242)).start();
+        new Thread(new Client("localhost",8080)).start();
 
     }
 

@@ -25,7 +25,6 @@ public class Server implements Runnable {
             reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
             writer = new PrintWriter(socket.getOutputStream(), true);
             oos = new  ObjectOutputStream(socket.getOutputStream());
-
             String line = reader.readLine();
             while (!(line == null) || !line.equals("null")) {
                 if (line.endsWith("MAKEUSER")) {
@@ -63,6 +62,7 @@ public class Server implements Runnable {
                     oos.writeObject(Reservation.getSeatsTaken(LocalDateTime.parse(line.split(",")[0])));
                     line = reader.readLine();
                 }
+
             }
 
 
@@ -75,7 +75,7 @@ public class Server implements Runnable {
     public static void main(String[] args) {
        int count = 1;
         try {
-            ServerSocket serverSocket = new ServerSocket(4242);
+            ServerSocket serverSocket = new ServerSocket(8080);
             System.out.println("Server started. Waiting for clients...");
 
             // Keep accepting new clients

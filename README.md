@@ -22,20 +22,6 @@ Carson Chan - Submitted project repository on Vocareum
 
 ---
 
-### **MovieTheater Class**
-**Functionality:** Represents a 4x10 seat grid and implements `MovieTheaterInterface`. Contains methods:
-- `printSeats()` – displays `*` for available and `X` for reserved.
-- `getSeatPrice()` – dynamically generates prices based on demand.
-- `getSeatsReserved()` – returns total reserved seats.
-- `getSeatsLeft()` – returns remaining seats.
-- `reserveSeat()` – reserves a specific seat.
-
-**Testing:** Reserved a seat using `reserveSeat()`, confirmed seat shows `X`, `getSeatsReserved()` increments, `getSeatsLeft()` decrements, and `getSeatPrice()` increases slightly. Tested invalid seat coordinates to confirm `IndexOutOfBoundsException`.
-
-**Relationship:** Uses `Reservation` for seat bookings, implements `MovieTheaterInterface`, and acts as the seat manager. Used by `ReservationDriver` to check availability before booking.
-
----
-
 ### **Reservation Class**
 **Functionality:** Represents a single booking, storing customer name, seat coordinates, and price. Includes:
 - `getUserName()` - returns the name of the User who booked the reservation.
@@ -50,26 +36,7 @@ Carson Chan - Submitted project repository on Vocareum
 
 **Testing:** Created multiple `Reservation` objects and verified data via getters, file reading/writing and `toString()`. Tests functionality of `getSeatsTaken()`
 
-**Relationship:** Used by `MovieTheater` to record bookings. Acts as data unit for reservations and executed through `ReservationDriver`.
-
----
-
-### **MovieTheaterInterface**
-**Functionality:** Defines behavior for any `MovieTheater` implementation. Declares:
-- `printSeats()`, `reserveSeat()`, `getSeatPrice()`, `getSeatsReserved()`, `getSeatsLeft()`.
-
-**Testing:** Verified `MovieTheater` correctly implements all methods. Confirmed polymorphism through interface reference.
-
-**Relationship:** Implemented by `MovieTheater` for consistent behavior. Enables `ReservationDriver` to interact without knowing details.
-
----
-
-### **ReservationDriver Class**
-**Functionality:** Main driver handling user input, seat reservations, and output. Interacts with `MovieTheater` for seat layout and reservation processing.
-
-**Testing:** Simulated user input to confirm updates in seat layout and exception handling for invalid data. Checked final summary output.
-
-**Relationship:** Uses `MovieTheater` (via `MovieTheaterInterface`) and `Reservation` objects. Connects user actions to backend logic.
+**Relationship:** Used by `Server` to record bookings. 
 
 ---
 
@@ -97,7 +64,7 @@ Carson Chan - Submitted project repository on Vocareum
 
 **Testing:** Added valid/invalid users to confirm validation. Verified `userExists()` and `deleteUser()` behavior. Tested both login types.
 
-**Relationship:** Implements `UserInterface`. Executed through `UserDriver`. Indirectly linked with reservations through authentication.
+**Relationship:** Implements `UserInterface`. Executed through `Server`. Indirectly linked with reservations through authentication.
 
 ---
 
@@ -111,30 +78,12 @@ Carson Chan - Submitted project repository on Vocareum
 
 ---
 
-### **UserDriver Class**
-**Functionality:** Controls user registration and login via console input. Uses methods from `User` like `addUser()`, `login()`, and `userExists()`.
-
-**Testing:** Simulated login and registration flows. Verified correct/incorrect credentials, duplicate detection, and both login modes.
-
-**Relationship:** Directly interacts with `User`. Acts as front-end for all user operations before integration with reservation and theater systems.
-
----
-
-### **MovieTheaterTest Class**
-**Description:** test-cases class for MovieTheater.java
-
-**Functionality:** verifies seat count, seats left, getSeatPrice rounding & formula, multiple seat reservations, reserveSeat behavior and bounds checking.
-
-**Relationship:** Tests `MovieTheater` with `Reservation` objects.
-
----
-
 ### **ReservationTest Class**
 **Description:** test-cases class for Reservation.java
 
 **Functionality:** tests Reservation constructor/getters/setters, writeToFile and readFromFile, multiple reservations, empty file, edge cases with party size, setTime(), setDate().
 
-**Relationship:** Tests `MovieTheater` with `Reservation` objects.
+**Relationship:** Tests `Reservation` objects.
 
 ---
 

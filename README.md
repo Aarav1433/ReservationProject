@@ -91,3 +91,15 @@ Carson Chan - Submitted project repository on Vocareum
 **Description:** test-cases class for User.java
 
 **Functionality:** tests addUser creates accounts, userExists detects duplicates, login by username/password, login by passkey (UUID), deleteUser return codes (1 = deleted, 2 = username found/wrong password, 0 = username not found), printUserInfo() prints correct information, addUser() and login() with null and empty username and password, deleteUser with null password
+
+### **ReservationGUI Class**
+**Description:** GUI part of the program that enables interaction with the program visually.
+
+**Functionality:** Creates a main JFrame and JPanel with a card layout, then has functions that switch to a certain panel based on what button is selected. A new GUI is made everytime the program is run, acting as the client half of the client-server interaction. Calls multiple methods for retrieving/manipulating data by sending data through the client class to the server class. 
+
+**Relationship:** Uses `Client` and `Server` to communicate information retrieved from the GUI. Uses `ReservationGUIInterface` for declared methods 
+
+### **ReservationGUI Interface**
+**Description:** Interface for the GUI program that includes documentation for its methods
+
+**Relationship** Interface for the GUI

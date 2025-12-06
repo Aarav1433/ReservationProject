@@ -1,4 +1,4 @@
- import javax.swing.*;
+import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -6,12 +6,11 @@ import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
- import java.time.format.DateTimeFormatter;
- import java.time.format.DateTimeParseException;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.*;
 
 
@@ -39,6 +38,7 @@ public class ReservationGUI extends Thread implements Runnable, ReservationGUIIn
     private static JPanel reservationViewPanel;
     private static JPanel reservationBookPanel;
     private static JPanel confirmReservationPanel;
+    private static JPanel buttonPanel;
 
     private static CardLayout cardLayout;
     private static JTextField usernameLoginField;
@@ -75,415 +75,7 @@ public class ReservationGUI extends Thread implements Runnable, ReservationGUIIn
     private static JLabel finalSeats;
     private static JLabel finalPrice;
 
-    public static void makeMap() {
-        map = new LinkedHashMap<>();
-        map.put("January","01");
-        map.put("February","02");
-        map.put("March","03");
-        map.put("April","04");
-        map.put("May","05");
-        map.put("June","06");
-        map.put("July","07");
-        map.put("August","08");
-        map.put("September","09");
-        map.put("October","10");
-        map.put("November","11");
-        map.put("December","12");
-    }
-
-    public static void showError(String message) {
-        JOptionPane.showMessageDialog(frame, "Error: "+ message, "Error", JOptionPane.ERROR_MESSAGE);
-    }
-
-
-    ItemListener itemListener = new ItemListener() {
-
-        @Override
-        public void itemStateChanged(ItemEvent e) {
-            if (yearField.getSelectedIndex() == -1 || monthField.getSelectedIndex() == -1 ||
-                    dayField.getSelectedIndex() == -1 || timeField.getSelectedIndex() == -1) {
-                return;
-            }
-            try {
-                dateTime = LocalDateTime.parse(yearField.getSelectedItem() + "-" +
-                                map.get(monthField.getSelectedItem()) + "-" + dayField.getSelectedItem() + "T" +
-                                timeField.getSelectedItem().toString());
-                SeatsPanel.updateSeatsTaken(dateTime);
-            } catch (DateTimeParseException ex) {
-                showError("Invalid date format");
-            } catch (DateTimeException ex) {
-                showError("Invalid date");
-            }
-        }
-
-    };
-
-    ActionListener actionListener = new ActionListener() {
-        /**
-         * Invoked when an action occurs.
-         *
-         * @param e the event to be processed
-         */
-        @Override
-        public void actionPerformed(ActionEvent e) {
-            if (e.getSource() == loginButton) {
-                openLoginPanel();
-            }
-            if (e.getSource() == registerButton) {
-                openRegisterPanel();
-            }
-            if (e.getSource() == confirmLoginButton) {
-                try {
-                    client.sendMessage(usernameLoginField.getText() + "," + passwordLoginField.getText()+",LOGIN");
-                    user = (User) client.readObject();
-                    if (user == null) {
-                        JOptionPane.showMessageDialog(frame, "Invalid username or password!", "Error", JOptionPane.ERROR_MESSAGE);
-                        usernameLoginField.setText("");
-                        passwordLoginField.setText("");
-                    }
-                    else {
-                        JOptionPane.showMessageDialog(frame, "Login Successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
-                        usernameLoginField.setText("");
-                        passwordLoginField.setText("");
-                        openReservationPanel();
-                    }
-                } catch (IOException ex) {
-                    throw new RuntimeException(ex);
-                }
-            }
-            if (e.getSource() == confirmRegisterButton) {
-                synchronized (lock) {
-                    try {
-                        client.sendMessage(usernameRegisterField.getText() + ","
-                                + passwordRegisterField.getText() + ",MAKEUSER");
-                        user = (User) client.readObject();
-                        JOptionPane.showMessageDialog(frame, "Registration Successful!\n Remember your passkey: " + user.getUniquePasskey(), "Success", JOptionPane.INFORMATION_MESSAGE);
-                        openReservationPanel();
-                    } catch (IOException ex) {
-                        showError("IO Exception.");
-                    } catch (InvalidUserException ex) {
-                        showError(ex.getMessage());
-                    }
-                }
-            }
-            if (e.getSource() == loginWithPasskeyButton) {
-                try {
-                    client.sendMessage(passkeyField.getText()+",PASSKEY");
-                    user = (User) client.readObject();
-                    if (user == null) {
-                        JOptionPane.showMessageDialog(frame, "Invalid passkey!", "Error", JOptionPane.ERROR_MESSAGE);
-                        passkeyField.setText("");
-                    }
-                    else {
-                        JOptionPane.showMessageDialog(frame, "Login Successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
-                        passkeyField.setText("");
-                        openReservationPanel();
-                    }
-                } catch (IOException ex) {
-                    throw new RuntimeException(ex);
-                }
-            }
-            if (e.getSource() == bookReservationButton) {
-                openReservationBookPanel();
-            }
-            if (e.getSource() == viewReservationsButton) {
-                try {
-                    openReservationsViewPanel();
-                } catch (IOException ex) {
-                    showError("Reservation file not found!");
-                }
-            }
-            if (e.getSource() == backButton) {
-                openLastPage();
-            }
-            if (e.getSource() == passkeyLoginInsteadButton) {
-                openPasskeyLoginPanel();
-            }
-            if (e.getSource() == deleteReservationButton) {
-                try {
-                    client.sendMessage(user.getUsername()+",getReservationsForUser");
-                    Reservation[] reservations = (Reservation[]) client.readObject();
-                    Reservation rToDelete = reservations[reservationList.getSelectedIndex()];
-
-                    int answer = JOptionPane.showOptionDialog(frame,"Are you sure you would like to delete this event?",
-                            "Delete Event",
-                            JOptionPane.YES_NO_OPTION,
-                            JOptionPane.QUESTION_MESSAGE,
-                            null,null,null);
-                    if (answer == JOptionPane.YES_OPTION) {
-                        Reservation.removeFromFile(rToDelete);
-                        JOptionPane.showMessageDialog(frame, "Event deleted!", "Success", JOptionPane.INFORMATION_MESSAGE);
-                        openReservationPanel();
-                    }
-                } catch (FileNotFoundException ex) {
-                    throw new RuntimeException(ex);
-                } catch (IOException ex) {
-                    throw new RuntimeException(ex);
-                }
-
-            }
-
-            if (e.getSource() == confirmReservationButton) {
-                SeatsPanel.getSeatsSelected();
-                if (seatsSelected == null || seatsSelected.isEmpty()) {
-                    showError("Please select a seat!");
-
-                } else {
-                    try {
-                        LocalDate selectedDate = LocalDate.parse(yearField.getSelectedItem()+ "-" + map.get(monthField.getSelectedItem()) + "-" + dayField.getSelectedItem());
-
-                        if (selectedDate.isAfter(LocalDate.now().plusMonths(3))) {
-                            showError("Selected date is farther than 3 months!");
-                        } else if (selectedDate.compareTo(LocalDate.now()) < 0) {
-                            showError("Cannot book previous dates");
-                        } else {
-                            openConfirmReservationPanel();
-                        }
-                    } catch (DateTimeParseException ex) {
-                        showError("Invalid date format");
-                    }
-                }
-            }
-            if  (e.getSource() == createReservationButton) {
-                String username = user.getUsername();
-                int partySize = seatsSelected.size();
-                synchronized (lock) {
-                    client.sendMessage(dateTime+",getSeatsTaken");
-                    try {
-                        seatsTaken = (ArrayList<String>) client.readObject();
-                    } catch (IOException ex) {
-                        System.out.println(ex.getMessage());
-
-                    }
-
-                    String[] seats = seatsSelected.toArray(new String[seatsSelected.size()]);
-                    for (String seat : seats) {
-                        if (seatsTaken.contains(seat)) {
-                            showError("One or more seats is already taken during this date/time!");
-                            openReservationBookPanel();
-                            seatsSelected.clear();
-                            return;
-                        }
-
-                    }
-                    client.sendMessage(username + "," + partySize + "," + price + "," + dateTime + ",[" + String.join(",", seats) + "],WriteReservationToFile");
-
-                    SeatsPanel.updateSeatsTaken(dateTime);
-                    JOptionPane.showMessageDialog(frame, "Reservation Created!", "Success", JOptionPane.INFORMATION_MESSAGE);
-                    openReservationPanel();
-                }
-            }
-            if (e.getSource() == logoutButton) {
-                logout();
-            }
-        }
-
-    };
-
-    public void openLoginPanel() {
-        currentPage = "login";
-        cardLayout.show(mainPanel, "login");
-    }
-    public void openPasskeyLoginPanel() {
-        currentPage = "passkeyLogin";
-        cardLayout.show(mainPanel, "passkeyLogin");
-    }
-    public void openRegisterPanel() {
-        currentPage = "register";
-        cardLayout.show(mainPanel, "register");
-    }
-
-    public void openReservationPanel() {
-        currentPage = "reservation";
-        cardLayout.show(mainPanel, "reservation");
-        welcomeMessage.setText("Welcome, " + user.getUsername() + "!");
-    }
-    public void openLastPage() {
-        HashMap<String, String> map = new HashMap<>();
-        map.put("reservationsView", "reservation");
-        map.put("reservationBook", "reservation");
-        map.put("confirmReservation", "reservationBook");
-        map.put("login", "welcome");
-        map.put("register","welcome");
-        map.put("passkeyLogin", "login");
-        if (map.get(currentPage) != null) {
-            cardLayout.show(mainPanel, map.get(currentPage));
-            currentPage = map.get(currentPage);
-        }
-    }
-
-    public void logout() {
-        if (!(currentPage.equals("login") ||  currentPage.equals("register") || currentPage.equals("welcome"))) {
-            int choice = JOptionPane.showOptionDialog(frame, "Are you sure you want to logout?", "Logout", JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,null,null,null);
-            if (choice == JOptionPane.YES_OPTION) {
-                cardLayout.show(mainPanel, "welcome");
-                currentPage = "welcome";
-            }
-        }
-
-    }
-
-    public void openReservationsViewPanel() throws IOException {
-        reservationViewPanel.removeAll();
-        client.sendMessage(user.getUsername()+",getReservationsForUser");
-        Reservation[] reservations = (Reservation[]) client.readObject();
-
-        String[] reservationNames = new String[reservations.length];
-        for (int i = 0; i < reservations.length; i++) {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM d',' yyyy 'at' HH:mm");
-            String formattedDateTime = reservations[i].getDateTime().format(formatter);
-            String totalPrice =  String.format("Price: $%.2f",(reservations[i].getPrice() * reservations[i].getSeats().length));
-            reservationNames[i] = formattedDateTime + "      " +
-                    totalPrice + " " + Arrays.toString(reservations[i].getSeats());
-        }
-        if (reservationNames.length == 0) {
-            showError("No reservations found!");
-            return;
-        }
-        reservationList = new JList<>(reservationNames);
-        reservationList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        reservationList.addListSelectionListener(e -> {
-            if (reservationList.getSelectedIndex() == -1) {
-                deleteReservationButton.setEnabled(false);
-            } else {
-                deleteReservationButton.setEnabled(true);
-            }
-        });
-        JScrollPane scrollPane = new JScrollPane(reservationList);
-        scrollPane.setPreferredSize(new Dimension(600, 300));
-        reservationViewPanel.add(scrollPane);
-        deleteReservationButton = new JButton("Delete");
-        deleteReservationButton.setEnabled(false);
-        deleteReservationButton.addActionListener(actionListener);
-        reservationViewPanel.add(deleteReservationButton);
-
-        currentPage = "reservationsView";
-        cardLayout.show(mainPanel, "reservationsView");
-
-    }
-
-    public void openReservationBookPanel() {
-        currentPage = "reservationBook";
-        yearField.setSelectedIndex(-1);
-        monthField.setSelectedIndex(-1);
-        dayField.setSelectedIndex(-1);
-        timeField.setSelectedIndex(-1);
-        SeatsPanel.disableButtons();
-        price = 0.0;
-        priceLabel.setText("Price per seat: $");
-        cardLayout.show(mainPanel, "reservationBook");
-    }
-
-    public void openConfirmReservationPanel() {
-        finalUsername.setText("Username: "+user.getUsername());
-        finalPartySize.setText("Party size: "+ seatsSelected.size());
-        finalDate.setText("Date: "+ yearField.getSelectedItem() + "-" + map.get(monthField.getSelectedItem())+"-"+dayField.getSelectedItem().toString());
-        finalTime.setText("Time: "+ timeField.getSelectedItem().toString());
-        finalSeats.setText("Seats: "+seatsSelected);
-        finalPrice.setText(String.format("Total: $%.2f",(price*seatsSelected.size())));
-        currentPage = "confirmReservation";
-        cardLayout.show(mainPanel, "confirmReservation");
-    }
-
-
-
-
-    static class SeatsPanel extends JPanel {
-        public SeatsPanel() throws FileNotFoundException {
-            seatButtons = new ArrayList<>();
-            this.setLayout(new GridLayout(4, 10, 5, 5));
-            this.setPreferredSize(new Dimension(550, 300));
-            this.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createEmptyBorder(10, 10, 10, 10),
-                BorderFactory.createLineBorder(new Color(180, 180, 180), 1)
-            ));
-
-            for (int i = 1; i < 41; i++) {
-                String buttonText = "";
-                if (i < 11) {
-                    buttonText = i+"A";
-                } else if (i < 21) {
-                    buttonText = (i-10)+"B";
-                } else if (i < 31) {
-                    buttonText = (i-20)+"C";
-                } else {
-                    buttonText = (i-30)+"D";
-                }
-
-                JToggleButton button = new JToggleButton(buttonText);
-                button.setEnabled(false);
-                button.setFont(new Font("Arial", Font.PLAIN, 11));
-                seatButtons.add(button);
-                this.add(button);
-
-            }
-
-        }
-        static void updateSeatsTaken(LocalDateTime dateTime) {
-            client.sendMessage(dateTime+",getSeatsTaken");
-            try {
-                seatsTaken = (ArrayList<String>) client.readObject();
-            } catch (IOException e) {
-                System.out.println(e.getMessage());
-                seatsTaken = new ArrayList<>();
-            }
-            price = Math.round((19 + Math.pow(10, ((double) (seatsTaken.size()) / 28))));
-            priceLabel.setText("Price per seat: $" + String.format("%.2f", price));
-            for (JToggleButton b : seatButtons) {
-                if (seatsTaken.contains(b.getText())) {
-                    b.setEnabled(false);
-                } else  {
-                    b.setEnabled(true);
-                }
-                if (b.isSelected()) {
-                    b.setSelected(false);
-                }
-            }
-        }
-        static void getSeatsSelected() {
-            seatsSelected = new ArrayList<>();
-            for (JToggleButton b : seatButtons) {
-                if (b.isSelected()) {
-                    seatsSelected.add(b.getText());
-                }
-            }
-        }
-        static void disableButtons() {
-            for (JToggleButton b : seatButtons) {
-                b.setEnabled(false);
-            }
-        }
-    }
-
-
-    public static void main(String[] args) {
-        ReservationGUI r = new ReservationGUI();
-        r.start();
-    }
-
-    /**
-    * Runs this operation.
-    */
-    @Override
-    public void run() {
-
-       client = new Client("localhost",8080);
-        try {
-            client.connect();
-        } catch (IOException e) {
-            showError("Could not connect to server!");
-            return;
-        }
-
-        makeMap();
-        frame = new JFrame("Reservation System");
-        frame.setLayout(new BorderLayout());
-        frame.setSize(1000, 600);
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setResizable(false);
-
-
-
+    public ReservationGUI() throws FileNotFoundException {
         cardLayout = new CardLayout();
         mainPanel = new JPanel(cardLayout);
         mainPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
@@ -624,8 +216,6 @@ public class ReservationGUI extends Thread implements Runnable, ReservationGUIIn
         reservationBookPanel = new JPanel();
         reservationBookPanel.setLayout(new BoxLayout(reservationBookPanel, BoxLayout.Y_AXIS));
 
-
-
         String[] days = new String[31];
         for (int i = 1; i < 32; i++) {
             if (i < 10) {
@@ -634,6 +224,9 @@ public class ReservationGUI extends Thread implements Runnable, ReservationGUIIn
                 days[i-1] = String.valueOf(i);
             }
         }
+
+        makeMap();
+
         dayField = new JComboBox<>(days);
         dayField.setPreferredSize(new Dimension(100, 30));
         Set<String> keys = map.keySet();
@@ -753,11 +346,551 @@ public class ReservationGUI extends Thread implements Runnable, ReservationGUIIn
         mainPanel.add(confirmReservationPanel,"confirmReservation");
         backButton = new JButton("Back");
         backButton.setPreferredSize(new Dimension(80, 30));
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         buttonPanel.add(backButton);
         backButton.addActionListener(actionListener);
-        frame.add(mainPanel,BorderLayout.CENTER);
-        frame.add(buttonPanel,BorderLayout.SOUTH);
-        frame.setVisible(true);
+    }
+
+
+
+    public static void makeMap() {
+        map = new LinkedHashMap<>();
+        map.put("January","01");
+        map.put("February","02");
+        map.put("March","03");
+        map.put("April","04");
+        map.put("May","05");
+        map.put("June","06");
+        map.put("July","07");
+        map.put("August","08");
+        map.put("September","09");
+        map.put("October","10");
+        map.put("November","11");
+        map.put("December","12");
+    }
+
+    public static void showError(String message) {
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                JOptionPane.showMessageDialog(frame, "Error: "+ message, "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+    }
+
+
+    ItemListener itemListener = new ItemListener() {
+
+        @Override
+        public void itemStateChanged(ItemEvent e) {
+            if (yearField.getSelectedIndex() == -1 || monthField.getSelectedIndex() == -1 ||
+                    dayField.getSelectedIndex() == -1 || timeField.getSelectedIndex() == -1) {
+                return;
+            }
+            try {
+                dateTime = LocalDateTime.parse(yearField.getSelectedItem() + "-" +
+                        map.get(monthField.getSelectedItem()) + "-" + dayField.getSelectedItem() + "T" +
+                        timeField.getSelectedItem().toString());
+                SeatsPanel.updateSeatsTaken(dateTime);
+            } catch (DateTimeParseException ex) {
+                showError("Invalid date format");
+            } catch (DateTimeException ex) {
+                showError("Invalid date");
+            }
+        }
+
+    };
+
+    ActionListener actionListener = new ActionListener() {
+        /**
+         * Invoked when an action occurs.
+         *
+         * @param e the event to be processed
+         */
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            if (e.getSource() == loginButton) {
+                openLoginPanel();
+            }
+
+            if (e.getSource() == registerButton) {
+                openRegisterPanel();
+            }
+
+            if (e.getSource() == confirmLoginButton) {
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            client.sendMessage(usernameLoginField.getText() + "," + passwordLoginField.getText()+",LOGIN");
+                            user = (User) client.readObject();
+
+                            SwingUtilities.invokeLater(new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (user == null) {
+                                        JOptionPane.showMessageDialog(frame, "Invalid username or password!", "Error", JOptionPane.ERROR_MESSAGE);
+                                        usernameLoginField.setText("");
+                                        passwordLoginField.setText("");
+                                    }
+                                    else {
+                                        JOptionPane.showMessageDialog(frame, "Login Successful!",
+                                                "Success", JOptionPane.INFORMATION_MESSAGE);
+                                        usernameLoginField.setText("");
+                                        passwordLoginField.setText("");
+                                        openReservationPanel();
+                                    }
+                                }
+                            });
+                        } catch (IOException ex) {
+                            throw new RuntimeException(ex);
+                        }
+                    }
+                }).start();
+            }
+
+            if (e.getSource() == confirmRegisterButton) {
+                final String username = usernameRegisterField.getText();
+                final String password = passwordRegisterField.getText();
+
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            client.sendMessage(username + "," + password + ",MAKEUSER");
+                            user = (User) client.readObject();
+                            SwingUtilities.invokeLater(new Runnable() {
+                                @Override
+                                public void run() {
+                                    JOptionPane.showMessageDialog(frame, "Registration Successful!\n Remember your passkey: " + user.getUniquePasskey(), "Success", JOptionPane.INFORMATION_MESSAGE);
+                                    openReservationPanel();
+                                }
+                            });
+                        } catch (IOException ex) {
+                            showError("IO Exception.");
+                        } catch (InvalidUserException ex) {
+                            showError(ex.getMessage());
+                        }
+                    }
+                }).start();
+            }
+            if (e.getSource() == loginWithPasskeyButton) {
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            client.sendMessage(passkeyField.getText()+",PASSKEY");
+                            user = (User) client.readObject();
+
+                            SwingUtilities.invokeLater(new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (user == null) {
+                                        JOptionPane.showMessageDialog(frame, "Invalid passkey!", "Error", JOptionPane.ERROR_MESSAGE);
+                                        passkeyField.setText("");
+                                    }
+                                    else {
+                                        JOptionPane.showMessageDialog(frame, "Login Successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
+                                        passkeyField.setText("");
+                                        openReservationPanel();
+                                    }
+                                }
+                            });
+                        } catch (IOException ex) {
+                            throw new RuntimeException(ex);
+                        }
+                    }
+                }).start();
+            }
+            if (e.getSource() == bookReservationButton) {
+                openReservationBookPanel();
+            }
+            if (e.getSource() == viewReservationsButton) {
+                try {
+                    openReservationsViewPanel();
+                } catch (IOException ex) {
+                    showError("Reservation file not found!");
+                }
+            }
+            if (e.getSource() == backButton) {
+                openLastPage();
+            }
+            if (e.getSource() == passkeyLoginInsteadButton) {
+                openPasskeyLoginPanel();
+            }
+            if (e.getSource() == deleteReservationButton) {
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            client.sendMessage(user.getUsername() + ",getReservationsForUser");
+                            Reservation[] reservations = (Reservation[]) client.readObject();
+                            Reservation rToDelete = reservations[reservationList.getSelectedIndex()];
+
+                            SwingUtilities.invokeLater(new Runnable() {
+                                @Override
+                                public void run() {
+                                    int answer = JOptionPane.showOptionDialog(frame, "Are you sure you would like to delete this event?",
+                                            "Delete Event",
+                                            JOptionPane.YES_NO_OPTION,
+                                            JOptionPane.QUESTION_MESSAGE,
+                                            null, null, null);
+                                    if (answer == JOptionPane.YES_OPTION) {
+                                        try {
+                                            Reservation.removeFromFile(rToDelete);
+                                        } catch (FileNotFoundException ex) {
+                                            throw new RuntimeException(ex);
+                                        }
+                                        JOptionPane.showMessageDialog(frame, "Event deleted!", "Success", JOptionPane.INFORMATION_MESSAGE);
+                                        openReservationPanel();
+                                    }
+                                }
+                            });
+                        } catch (FileNotFoundException ex) {
+                            throw new RuntimeException(ex);
+                        } catch (IOException ex) {
+                            throw new RuntimeException(ex);
+                        }
+
+                    }
+                }).start();
+            }
+
+            if (e.getSource() == confirmReservationButton) {
+                SeatsPanel.getSeatsSelected();
+                if (seatsSelected == null || seatsSelected.isEmpty()) {
+                    showError("Please select a seat!");
+
+                } else {
+                    try {
+                        LocalDate selectedDate = LocalDate.parse(yearField.getSelectedItem()+ "-" + map.get(monthField.getSelectedItem()) + "-" + dayField.getSelectedItem());
+
+                        if (selectedDate.isAfter(LocalDate.now().plusMonths(3))) {
+                            showError("Selected date is farther than 3 months!");
+                        } else if (selectedDate.compareTo(LocalDate.now()) < 0) {
+                            showError("Cannot book previous dates");
+                        } else {
+                            openConfirmReservationPanel();
+                        }
+                    } catch (DateTimeParseException ex) {
+                        showError("Invalid date format");
+                    }
+                }
+            }
+            if  (e.getSource() == createReservationButton) {
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        String username = user.getUsername();
+                        int partySize = seatsSelected.size();
+                        synchronized (lock) {
+                            client.sendMessage(dateTime+",getSeatsTaken");
+                            try {
+                                seatsTaken = (ArrayList<String>) client.readObject();
+                            } catch (IOException ex) {
+                                System.out.println(ex.getMessage());
+
+                            }
+
+                            String[] seats = seatsSelected.toArray(new String[seatsSelected.size()]);
+                            for (String seat : seats) {
+                                if (seatsTaken.contains(seat)) {
+                                    showError("One or more seats is already taken during this date/time!");
+                                    openReservationBookPanel();
+                                    seatsSelected.clear();
+                                    return;
+                                }
+
+                            }
+                            client.sendMessage(username + "," + partySize + "," + price + "," + dateTime + ",[" + String.join(",", seats) + "],WriteReservationToFile");
+
+                            SwingUtilities.invokeLater(new Runnable() {
+                                @Override
+                                public void run() {
+                                    SeatsPanel.updateSeatsTaken(dateTime);
+                                    JOptionPane.showMessageDialog(frame, "Reservation Created!", "Success", JOptionPane.INFORMATION_MESSAGE);
+                                    openReservationPanel();
+                                }
+                            });
+                        }
+                    }
+                }).start();
+            }
+            if (e.getSource() == logoutButton) {
+                logout();
+            }
+        }
+
+    };
+
+    public void openLoginPanel() {
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                currentPage = "login";
+                cardLayout.show(mainPanel, "login");
+            }
+        });
+    }
+    public void openPasskeyLoginPanel() {
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+
+                currentPage = "passkeyLogin";
+                cardLayout.show(mainPanel, "passkeyLogin");
+            }
+        });
+    }
+    public void openRegisterPanel() {
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                currentPage = "register";
+                cardLayout.show(mainPanel, "register");
+            }
+        });
+    }
+
+    public void openReservationPanel() {
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                currentPage = "reservation";
+                cardLayout.show(mainPanel, "reservation");
+                welcomeMessage.setText("Welcome, " + user.getUsername() + "!");
+            }
+        });
+    }
+    public void openLastPage() {
+        HashMap<String, String> map = new HashMap<>();
+        map.put("reservationsView", "reservation");
+        map.put("reservationBook", "reservation");
+        map.put("confirmReservation", "reservationBook");
+        map.put("login", "welcome");
+        map.put("register","welcome");
+        map.put("passkeyLogin", "login");
+
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                if (map.get(currentPage) != null) {
+                    cardLayout.show(mainPanel, map.get(currentPage));
+                    currentPage = map.get(currentPage);
+                }
+            }
+        });
+    }
+
+    public void logout() {
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                if (!(currentPage.equals("login") ||  currentPage.equals("register") || currentPage.equals("welcome"))) {
+                    int choice = JOptionPane.showOptionDialog(frame, "Are you sure you want to logout?", "Logout", JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,null,null,null);
+                    if (choice == JOptionPane.YES_OPTION) {
+                        cardLayout.show(mainPanel, "welcome");
+                        currentPage = "welcome";
+                    }
+                }
+            }
+        });
+    }
+
+    public void openReservationsViewPanel() throws IOException {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                reservationViewPanel.removeAll();
+                client.sendMessage(user.getUsername()+",getReservationsForUser");
+                Reservation[] reservations = null;
+                try {
+                    reservations = (Reservation[]) client.readObject();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+
+                String[] reservationNames = new String[reservations.length];
+                for (int i = 0; i < reservations.length; i++) {
+                    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM d',' yyyy 'at' HH:mm");
+                    String formattedDateTime = reservations[i].getDateTime().format(formatter);
+                    String totalPrice =  String.format("Price: $%.2f",(reservations[i].getPrice() * reservations[i].getSeats().length));
+                    reservationNames[i] = formattedDateTime + "      " +
+                            totalPrice + " " + Arrays.toString(reservations[i].getSeats());
+                }
+                if (reservationNames.length == 0) {
+                    showError("No reservations found!");
+                    return;
+                }
+                reservationList = new JList<>(reservationNames);
+                reservationList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+                reservationList.addListSelectionListener(e -> {
+                    if (reservationList.getSelectedIndex() == -1) {
+                        deleteReservationButton.setEnabled(false);
+                    } else {
+                        deleteReservationButton.setEnabled(true);
+                    }
+                });
+
+                SwingUtilities.invokeLater(new Runnable() {
+                    @Override
+                    public void run() {
+                        JScrollPane scrollPane = new JScrollPane(reservationList);
+                        scrollPane.setPreferredSize(new Dimension(600, 300));
+                        reservationViewPanel.add(scrollPane);
+                        deleteReservationButton = new JButton("Delete");
+                        deleteReservationButton.setEnabled(false);
+                        deleteReservationButton.addActionListener(actionListener);
+                        reservationViewPanel.add(deleteReservationButton);
+
+                        currentPage = "reservationsView";
+                        cardLayout.show(mainPanel, "reservationsView");
+                    }
+                });
+            }
+        }).start();
+    }
+
+    public void openReservationBookPanel() {
+        currentPage = "reservationBook";
+        yearField.setSelectedIndex(-1);
+        monthField.setSelectedIndex(-1);
+        dayField.setSelectedIndex(-1);
+        timeField.setSelectedIndex(-1);
+        SeatsPanel.disableButtons();
+        price = 0.0;
+        priceLabel.setText("Price per seat: $");
+        cardLayout.show(mainPanel, "reservationBook");
+    }
+
+    public void openConfirmReservationPanel() {
+        finalUsername.setText("Username: "+user.getUsername());
+        finalPartySize.setText("Party size: "+ seatsSelected.size());
+        finalDate.setText("Date: "+ yearField.getSelectedItem() + "-" + map.get(monthField.getSelectedItem())+"-"+dayField.getSelectedItem().toString());
+        finalTime.setText("Time: "+ timeField.getSelectedItem().toString());
+        finalSeats.setText("Seats: "+seatsSelected);
+        finalPrice.setText(String.format("Total: $%.2f",(price*seatsSelected.size())));
+        currentPage = "confirmReservation";
+        cardLayout.show(mainPanel, "confirmReservation");
+    }
+
+
+
+
+    static class SeatsPanel extends JPanel {
+        public SeatsPanel() throws FileNotFoundException {
+            seatButtons = new ArrayList<>();
+            this.setLayout(new GridLayout(4, 10, 5, 5));
+            this.setPreferredSize(new Dimension(550, 300));
+            this.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createEmptyBorder(10, 10, 10, 10),
+                    BorderFactory.createLineBorder(new Color(180, 180, 180), 1)
+            ));
+
+            for (int i = 1; i < 41; i++) {
+                String buttonText = "";
+                if (i < 11) {
+                    buttonText = i+"A";
+                } else if (i < 21) {
+                    buttonText = (i-10)+"B";
+                } else if (i < 31) {
+                    buttonText = (i-20)+"C";
+                } else {
+                    buttonText = (i-30)+"D";
+                }
+
+                JToggleButton button = new JToggleButton(buttonText);
+                button.setEnabled(false);
+                button.setFont(new Font("Arial", Font.PLAIN, 11));
+                seatButtons.add(button);
+                this.add(button);
+
+            }
+
+        }
+        static void updateSeatsTaken(LocalDateTime dateTime) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    client.sendMessage(dateTime+",getSeatsTaken");
+                    try {
+                        seatsTaken = (ArrayList<String>) client.readObject();
+                    } catch (IOException e) {
+                        System.out.println(e.getMessage());
+                        seatsTaken = new ArrayList<>();
+                    }
+                    price = Math.round((19 + Math.pow(10, ((double) (seatsTaken.size()) / 28))));
+
+                    SwingUtilities.invokeLater(new Runnable() {
+                        @Override
+                        public void run() {
+                            priceLabel.setText("Price per seat: $" + String.format("%.2f", price));
+                            for (JToggleButton b : seatButtons) {
+                                if (seatsTaken.contains(b.getText())) {
+                                    b.setEnabled(false);
+                                } else  {
+                                    b.setEnabled(true);
+                                }
+                                if (b.isSelected()) {
+                                    b.setSelected(false);
+                                }
+                            }
+                        }
+                    });
+                }
+            }).start();
+        }
+        static void getSeatsSelected() {
+            seatsSelected = new ArrayList<>();
+            for (JToggleButton b : seatButtons) {
+                if (b.isSelected()) {
+                    seatsSelected.add(b.getText());
+                }
+            }
+        }
+        static void disableButtons() {
+            for (JToggleButton b : seatButtons) {
+                b.setEnabled(false);
+            }
+        }
+    }
+
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    ReservationGUI gui = new ReservationGUI();  // Initialize GUI
+                    gui.start();  // Start network thread
+
+                    frame = new JFrame("Reservation System");
+                    frame.setLayout(new BorderLayout());
+                    frame.setSize(1000, 600);
+                    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+                    frame.setResizable(false);
+                    frame.add(mainPanel, BorderLayout.CENTER);
+                    frame.add(buttonPanel, BorderLayout.SOUTH);
+                    frame.setVisible(true);
+                } catch (FileNotFoundException e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+    }
+
+    /**
+     * Runs this operation.
+     */
+    @Override
+    public void run() {
+
+        client = new Client("localhost",8080);
+        try {
+            client.connect();
+        } catch (IOException e) {
+            showError("Could not connect to server!");
+            return;
+        }
     }
 }

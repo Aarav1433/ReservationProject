@@ -10,11 +10,12 @@ import java.io.UncheckedIOException;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeParseException;
+ import java.time.format.DateTimeFormatter;
+ import java.time.format.DateTimeParseException;
 import java.util.*;
 
 
-public class ReservationGUI extends Thread implements Runnable{
+public class ReservationGUI extends Thread implements Runnable, ReservationGUIInterface{
     private static JFrame frame;
     private static Client client;
     private static final String[] times = {"12:00","02:00","04:00","06:00","08:00","10:00"};
@@ -72,6 +73,7 @@ public class ReservationGUI extends Thread implements Runnable{
     private static JLabel finalDate;
     private static JLabel finalTime;
     private static JLabel finalSeats;
+    private static JLabel finalPrice;
 
     public static void makeMap() {
         map = new LinkedHashMap<>();
@@ -88,10 +90,10 @@ public class ReservationGUI extends Thread implements Runnable{
         map.put("November","11");
         map.put("December","12");
     }
+
     public static void showError(String message) {
         JOptionPane.showMessageDialog(frame, "Error: "+ message, "Error", JOptionPane.ERROR_MESSAGE);
     }
-
 
 
     ItemListener itemListener = new ItemListener() {
@@ -245,7 +247,6 @@ public class ReservationGUI extends Thread implements Runnable{
             if  (e.getSource() == createReservationButton) {
                 String username = user.getUsername();
                 int partySize = seatsSelected.size();
-                double price = 10.00;
                 synchronized (lock) {
                     client.sendMessage(dateTime+",getSeatsTaken");
                     try {
@@ -279,26 +280,25 @@ public class ReservationGUI extends Thread implements Runnable{
 
     };
 
-
-    void openLoginPanel() {
+    public void openLoginPanel() {
         currentPage = "login";
         cardLayout.show(mainPanel, "login");
     }
-    void openPasskeyLoginPanel() {
+    public void openPasskeyLoginPanel() {
         currentPage = "passkeyLogin";
         cardLayout.show(mainPanel, "passkeyLogin");
     }
-    void openRegisterPanel() {
+    public void openRegisterPanel() {
         currentPage = "register";
         cardLayout.show(mainPanel, "register");
     }
 
-    void openReservationPanel() {
+    public void openReservationPanel() {
         currentPage = "reservation";
         cardLayout.show(mainPanel, "reservation");
         welcomeMessage.setText("Welcome, " + user.getUsername() + "!");
     }
-    void openLastPage() {
+    public void openLastPage() {
         HashMap<String, String> map = new HashMap<>();
         map.put("reservationsView", "reservation");
         map.put("reservationBook", "reservation");
@@ -312,7 +312,7 @@ public class ReservationGUI extends Thread implements Runnable{
         }
     }
 
-    void logout() {
+    public void logout() {
         if (!(currentPage.equals("login") ||  currentPage.equals("register") || currentPage.equals("welcome"))) {
             int choice = JOptionPane.showOptionDialog(frame, "Are you sure you want to logout?", "Logout", JOptionPane.YES_NO_OPTION,JOptionPane.QUESTION_MESSAGE,null,null,null);
             if (choice == JOptionPane.YES_OPTION) {
@@ -323,14 +323,22 @@ public class ReservationGUI extends Thread implements Runnable{
 
     }
 
-    void openReservationsViewPanel() throws IOException {
+    public void openReservationsViewPanel() throws IOException {
         reservationViewPanel.removeAll();
         client.sendMessage(user.getUsername()+",getReservationsForUser");
         Reservation[] reservations = (Reservation[]) client.readObject();
 
         String[] reservationNames = new String[reservations.length];
         for (int i = 0; i < reservations.length; i++) {
-            reservationNames[i] = reservations[i].getDateTime() + " " + Arrays.toString(reservations[i].getSeats());
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMMM d',' yyyy 'at' HH:mm");
+            String formattedDateTime = reservations[i].getDateTime().format(formatter);
+            String totalPrice =  String.format("Price: $%.2f",(reservations[i].getPrice() * reservations[i].getSeats().length));
+            reservationNames[i] = formattedDateTime + "      " +
+                    totalPrice + " " + Arrays.toString(reservations[i].getSeats());
+        }
+        if (reservationNames.length == 0) {
+            showError("No reservations found!");
+            return;
         }
         reservationList = new JList<>(reservationNames);
         reservationList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -354,7 +362,7 @@ public class ReservationGUI extends Thread implements Runnable{
 
     }
 
-    void openReservationBookPanel() {
+    public void openReservationBookPanel() {
         currentPage = "reservationBook";
         yearField.setSelectedIndex(-1);
         monthField.setSelectedIndex(-1);
@@ -362,15 +370,17 @@ public class ReservationGUI extends Thread implements Runnable{
         timeField.setSelectedIndex(-1);
         SeatsPanel.disableButtons();
         price = 0.0;
+        priceLabel.setText("Price per seat: $");
         cardLayout.show(mainPanel, "reservationBook");
     }
 
-    void openConfirmReservationPanel() {
+    public void openConfirmReservationPanel() {
         finalUsername.setText("Username: "+user.getUsername());
         finalPartySize.setText("Party size: "+ seatsSelected.size());
         finalDate.setText("Date: "+ yearField.getSelectedItem() + "-" + map.get(monthField.getSelectedItem())+"-"+dayField.getSelectedItem().toString());
         finalTime.setText("Time: "+ timeField.getSelectedItem().toString());
         finalSeats.setText("Seats: "+seatsSelected);
+        finalPrice.setText(String.format("Total: $%.2f",(price*seatsSelected.size())));
         currentPage = "confirmReservation";
         cardLayout.show(mainPanel, "confirmReservation");
     }
@@ -457,11 +467,12 @@ public class ReservationGUI extends Thread implements Runnable{
     @Override
     public void run() {
 
-       client = new Client("localhost",4242);
+       client = new Client("localhost",8080);
         try {
             client.connect();
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            showError("Could not connect to server!");
+            return;
         }
 
         makeMap();
@@ -705,6 +716,9 @@ public class ReservationGUI extends Thread implements Runnable{
         finalSeats = new JLabel();
         finalSeats.setFont(new Font("Arial", Font.PLAIN, 14));
         finalSeats.setAlignmentX(Component.CENTER_ALIGNMENT);
+        finalPrice = new JLabel();
+        finalPrice.setFont(new Font("Arial", Font.PLAIN, 14));
+        finalPrice.setAlignmentX(Component.CENTER_ALIGNMENT);
         createReservationButton = new JButton("Create Reservation");
         createReservationButton.setPreferredSize(new Dimension(180, 35));
         createReservationButton.addActionListener(actionListener);
@@ -722,6 +736,8 @@ public class ReservationGUI extends Thread implements Runnable{
         confirmReservationPanel.add(finalTime);
         confirmReservationPanel.add(Box.createRigidArea(new Dimension(0, 8)));
         confirmReservationPanel.add(finalSeats);
+        confirmReservationPanel.add(Box.createRigidArea(new Dimension(0, 8)));
+        confirmReservationPanel.add(finalPrice);
         confirmReservationPanel.add(Box.createRigidArea(new Dimension(0, 25)));
         confirmReservationPanel.add(createButtonPanel);
         confirmReservationPanel.add(Box.createVerticalGlue());

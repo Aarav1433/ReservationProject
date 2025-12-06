@@ -14,7 +14,6 @@ import java.io.IOException;
   */
 
 public interface UserInterface {
-
     /**
      * Fetches username of this user
      * @return username

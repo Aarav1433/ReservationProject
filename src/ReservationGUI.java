@@ -373,7 +373,12 @@ public class ReservationGUI extends Thread implements Runnable, ReservationGUIIn
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {
-                JOptionPane.showMessageDialog(frame, "Error: "+ message, "Error", JOptionPane.ERROR_MESSAGE);
+                int errorResponse = JOptionPane.showConfirmDialog(frame, "Error: "+ message, "Error", JOptionPane.DEFAULT_OPTION,
+                        JOptionPane.ERROR_MESSAGE);
+
+                if (errorResponse == JOptionPane.OK_OPTION || errorResponse == JOptionPane.CLOSED_OPTION) {
+                    frame.dispose();
+                }
             }
         });
     }
@@ -868,7 +873,6 @@ public class ReservationGUI extends Thread implements Runnable, ReservationGUIIn
                     frame.setLayout(new BorderLayout());
                     frame.setSize(1000, 600);
                     frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-                    frame.setResizable(false);
                     frame.add(mainPanel, BorderLayout.CENTER);
                     frame.add(buttonPanel, BorderLayout.SOUTH);
                     frame.setVisible(true);
@@ -890,7 +894,6 @@ public class ReservationGUI extends Thread implements Runnable, ReservationGUIIn
             client.connect();
         } catch (IOException e) {
             showError("Could not connect to server!");
-            return;
         }
     }
 }

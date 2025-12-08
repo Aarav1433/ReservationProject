@@ -4,19 +4,25 @@
 
 ## Part 1: Compile & Run:
 
-### ReservationTest.java: 
-- Compile by typing javac -cp .:/usr/lib/junit-platform-console-standalone.jar *.java into the terminal and pressing enter
-- Run by typing java -jar /usr/lib/junit-platform-console-standalone.jar --class-path . --scan-class-path into the terminal and pressing enter
-  
-### UserTest.java: 
-Compile by typing javac -cp .:/usr/share/java/junit4.jar *.java into the terminal and pressing enter
-Run by typing java -cp .:/usr/share/java/junit4.jar org.junit.runner.JUnitCore UserTest into the terminal and pressing enter
-
+- Compile by typing the following into the terminal and pressing enter
+  ```bash
+  javac src/*.java
+  ```
+- Run by typing the following into the terminal and pressing enter:
+  ```bash
+  java src.Server
+  ```
+- Run GUI:
+  ```bash
+  java src.ReservationGUI
+  ```
 ---
 
 ## Part 2: Team Submission Responsibilities
 
-Carson Chan - Submitted project repository on Vocareum
+Archisha Turkane - Submitted project repository on Vocareum
+Carson Chan - Submitted report on Brightspace
+Aarav Patel - Submitted presentation on Brightspace
 
 ## Part 3: Class Descriptions
 

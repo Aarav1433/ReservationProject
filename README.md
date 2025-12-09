@@ -21,7 +21,7 @@
 ## Part 2: Team Submission Responsibilities
 
 Archisha Turkane - Submitted project repository on Vocareum
-Carson Chan - Submitted report on Brightspace
+Archisha Turkane - Submitted report on Brightspace
 Aarav Patel - Submitted presentation on Brightspace
 
 ## Part 3: Class Descriptions
